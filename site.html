@@ -1,991 +1,538 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VIF – Punchlists & Reports</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VIF – Punchlists &amp; Reports</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout concept: soft grey page, content on white rounded cards, the app shown on real phones. VIF red only for actions and small accents. */
+:root {
+  --page: #EFF1F3;         /* soft cool grey */
+  --card: #FFFFFF;
+  --ink: #1C2329;
+  --ink-soft: #5A6670;
+  --hair: #E6E9EC;         /* separators inside a card */
+  --red: #D93B1A;          /* VIF brand */
+  --red-soft: #FCE9E3;
+  --open: #C2410C;  --open-bg: #FDEBDD;
+  --device: #17191C;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --r-lg: 28px; --r-md: 20px; --r-sm: 14px;
+  --lift: 0 1px 2px rgba(28,35,41,0.04), 0 10px 30px -12px rgba(28,35,41,0.12);
+  --wrap: 1160px;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+img, video { max-width: 100%; display: block; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 
-    :root {
-      --blue: #D93B1A;
-      --blue-light: rgba(217,59,26,0.15);
-      --dark: #1C1C1E;
-      --text: #F5F5F7;
-      --muted: #AEAEB2;
-      --bg: #111113;
-      --surface: #2C2C2E;
-      --border: #3A3A3C;
-    }
+.wrap {
+  max-width: var(--wrap); margin: 0 auto;
+  padding-left: max(24px, env(safe-area-inset-left, 0px));
+  padding-right: max(24px, env(safe-area-inset-right, 0px));
+}
+.card { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--lift); }
 
-    html { scroll-behavior: smooth; }
+/* type scale */
+h1, h2, h3 { font-family: var(--display); color: var(--ink); margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(38px, 4.4vw, 56px); font-weight: 760; font-stretch: 110%; line-height: 1; letter-spacing: -0.02em; }
+h2 { font-size: clamp(30px, 3.4vw, 44px); font-weight: 720; font-stretch: 106%; line-height: 1.06; letter-spacing: -0.015em; }
+h3 { font-size: 21px; font-weight: 680; font-stretch: 103%; line-height: 1.2; }
+p { margin: 0; }
+.lede { font-size: 19px; line-height: 1.55; color: var(--ink-soft); max-width: 34em; }
+.small { font-size: 14px; color: var(--ink-soft); }
 
-    /* ─── HERO WORDMARK ─── */
-    .hero-wordmark {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 40px;
-    }
+/* header */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--page); }
+.site-header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: color-mix(in srgb, var(--page) 90%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 9px; text-decoration: none; font: 800 21px/1 var(--display); font-stretch: 115%; }
+.brand img { height: 18px; width: auto; }
+.nav { display: flex; align-items: center; gap: 26px; }
+.nav a { text-decoration: none; font-size: 15px; color: var(--ink-soft); }
+.nav a:hover { color: var(--ink); }
+.btn { display: inline-flex; align-items: center; gap: 10px; background: var(--ink); color: #fff; text-decoration: none; font: 600 15px/1 var(--body); padding: 14px 22px; border-radius: 999px; border: 0; cursor: pointer; }
+.btn svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
+.btn:hover { background: #000; }
+.nav .btn { padding: 10px 18px; font-size: 14px; color: #fff; }
 
-    .hwm-logo {
-      height: calc(0.72 * 88px); /* ≈63px */
-      width: auto;
-      flex-shrink: 0;
-      display: block;
-    }
+/* hero */
+.hero { padding-block: 56px 0; }
+.hero-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 48px; align-items: center; padding: 56px 56px; overflow: hidden; }
+.hero-copy { display: grid; gap: 24px; }
+.cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.cta-note { font-size: 15px; color: var(--ink-soft); }
+.hero-visual { display: flex; align-items: center; gap: 24px; }
 
-    .hero-otch {
-      font-size: 88px;
-      font-weight: 800;
-      letter-spacing: -4px;
-      color: var(--blue);
-      line-height: 1;
-    }
+/* phone */
+.phone { width: 100%; max-width: 270px; aspect-ratio: 280 / 594; flex: none; background: var(--device); border-radius: 44px; padding: 7px; box-shadow: 0 30px 60px -28px rgba(28,35,41,0.5); }
+.phone video, .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 37px; background: #000; }
+.hero-visual .phone { max-width: 250px; }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
-      color: var(--text);
-      background: var(--bg);
-      -webkit-font-smoothing: antialiased;
-    }
+/* generated item card that floats beside the hero phone */
+.item { order: -1; flex: none; width: 236px; background: var(--card); border-radius: var(--r-md); box-shadow: 0 2px 6px rgba(28,35,41,0.06), 0 24px 48px -16px rgba(28,35,41,0.28); padding: 16px 16px 14px; display: grid; gap: 8px; }
+.item-head { display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; color: var(--ink-soft); }
+.pill { font: 700 10.5px/1 var(--body); letter-spacing: 0.04em; padding: 5px 9px; border-radius: 99px; color: var(--open); background: var(--open-bg); }
+.item h3 { font-size: 17px; }
+.item p { font-size: 13px; color: var(--ink-soft); line-height: 1.45; }
+.item .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.item-foot { display: grid; gap: 6px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--hair); }
+.item-foot .trade { font-size: 13px; font-weight: 600; color: var(--ink); }
+.conds { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.cond { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink-soft); }
+.cond svg { width: 14px; height: 14px; flex: none; }
+.chip { font-size: 12px; padding: 4px 9px; border-radius: 99px; background: var(--page); color: var(--ink); }
+/* the card is visible at rest; while the clip plays it appears once the camera shows the door */
+.item { transition: opacity 0.45s ease, transform 0.45s ease; }
+.item.is-waiting { opacity: 0; transform: translateY(10px); }
+@media (prefers-reduced-motion: reduce) { .item { transition: none; } }
 
-    /* ─── NAV ─── */
-    nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
-      height: 62px;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 40px;
-      background: rgba(17,17,19,0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-logo {
-      font-size: 19px; font-weight: 800; letter-spacing: -0.6px;
-      color: #F5F5F7; text-decoration: none;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .logo-img { height: 1em; width: auto; flex-shrink: 0; }
-    .nav-logo span { color: var(--blue); }
-    .nav-links { display: flex; gap: 28px; list-style: none; align-items: center; }
-    .nav-links a {
-      color: var(--text); text-decoration: none;
-      font-size: 15px; font-weight: 500;
-      transition: color 0.2s;
-    }
-    .nav-links a:hover { color: var(--blue); }
-    .nav-links .nav-cta {
-      background: #F5F5F7; color: #1C1C1E;
-      padding: 9px 20px; border-radius: 20px;
-      font-weight: 600; font-size: 14px;
-    }
-    .nav-links .nav-cta:hover { color: #1C1C1E; opacity: 0.85; }
+/* at a glance */
+.facts { margin-top: 20px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; padding: 26px 32px; }
+.facts dt { font-size: 13px; color: var(--ink-soft); margin-bottom: 4px; }
+.facts dd { margin: 0; font: 650 17px/1.3 var(--display); }
 
-    /* ─── HERO ─── */
-    .hero {
-      min-height: 100vh;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      text-align: center;
-      padding: 100px 24px 80px;
-      background: linear-gradient(175deg, #2C2C2E 0%, #111113 60%);
-    }
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 6px;
-      background: var(--blue-light); color: var(--blue);
-      padding: 6px 16px; border-radius: 20px;
-      font-size: 13px; font-weight: 600;
-      margin-bottom: 28px; letter-spacing: 0.2px;
-    }
-    .hero-badge .dot {
-      width: 6px; height: 6px; border-radius: 50%;
-      background: var(--blue); animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-      0%,100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.5; transform: scale(1.3); }
-    }
-    .hero h1 {
-      font-size: clamp(50px, 9vw, 96px);
-      font-weight: 800; letter-spacing: -3px;
-      color: #F5F5F7; line-height: 1.0;
-      margin-bottom: 20px;
-    }
-    .hero h1 span { color: var(--blue); }
-    .hero-sub {
-      font-size: clamp(18px, 2.2vw, 22px);
-      color: var(--muted); max-width: 520px;
-      line-height: 1.55; margin-bottom: 44px;
-    }
-    .btn-appstore {
-      display: inline-flex; align-items: center; gap: 12px;
-      background: #ffffff;
-      color: #1a1a1a;
-      padding: 14px 28px; border-radius: 100px;
-      text-decoration: none; font-weight: 600; font-size: 16px;
-      position: relative;
-      isolation: isolate;
-      transition: transform 0.2s, box-shadow 0.2s;
-      box-shadow:
-        -4px 0 10px rgba(240,100,110,0.12),
-        0   0 10px rgba(190,80,240,0.10),
-        4px 0 10px rgba(80,130,255,0.10);
-    }
-    /* Crisp gradient border ring */
-    .btn-appstore::before {
-      content: '';
-      position: absolute; inset: -1.5px;
-      border-radius: 100px;
-      background: linear-gradient(90deg,
-        rgba(240,100,110,0.70) 0%,
-        rgba(190,80,240,0.60) 30%,
-        rgba(80,130,255,0.60) 58%,
-        rgba(50,200,185,0.55) 78%,
-        rgba(80,210,120,0.50) 100%
-      );
-      z-index: -1;
-    }
-    /* Frosted fill with faint iridescent wash inside */
-    .btn-appstore::after {
-      content: '';
-      position: absolute; inset: 0;
-      border-radius: 100px;
-      background:
-        linear-gradient(90deg,
-          rgba(240,100,110,0.08) 0%,
-          rgba(190,80,240,0.07) 28%,
-          rgba(80,130,255,0.07) 58%,
-          rgba(50,200,185,0.06) 78%,
-          rgba(80,210,120,0.06) 100%
-        ),
-        #ffffff;
-      z-index: -1;
-    }
-    .btn-appstore:hover {
-      transform: scale(1.03);
-      box-shadow:
-        -6px 0 18px rgba(240,100,110,0.28),
-        0   0 18px rgba(190,80,240,0.22),
-        6px 0 18px rgba(80,130,255,0.22),
-        0   0 10px rgba(50,200,185,0.15);
-    }
-    .btn-appstore svg { width: 24px; height: 24px; fill: #1a1a1a; }
-    .scroll-hint {
-      margin-top: 72px; color: var(--muted); font-size: 13px;
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
-      animation: nudge 2.2s ease-in-out infinite;
-    }
-    .scroll-hint svg { width: 20px; height: 20px; stroke: var(--muted); }
-    @keyframes nudge {
-      0%,100% { transform: translateY(0); }
-      50% { transform: translateY(7px); }
-    }
+/* sections */
+.section { padding-block: 104px 0; }
+.section-head { display: grid; gap: 14px; max-width: 40em; margin-bottom: 40px; }
 
-    /* ─── FEATURES SECTION ─── */
-    .features-wrap {
-      display: flex;
-      position: relative;
-    }
+/* how it works */
+.flow { padding: 48px 56px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
+.steps li { display: grid; align-content: start; gap: 14px; }
+.num { width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font: 700 15px/1 var(--display); }
+.steps h3 { margin-bottom: 4px; font-size: 19px; }
+.steps p { color: var(--ink-soft); font-size: 16px; }
 
-    /* Sticky phone side */
-    .phone-side {
-      width: 50%;
-      position: sticky; top: 0;
-      height: 100vh;
-      display: flex; align-items: center; justify-content: center;
-      background: transparent;
-      flex-shrink: 0;
-    }
 
-    /* iPhone Frame — ultra-thin iPhone 17 Pro style */
-    .phone-frame {
-      width: 280px; height: 594px;
-      background: linear-gradient(160deg, #2C2C2E 0%, #1A1A1C 100%);
-      border-radius: 52px;
-      padding: 6px;
-      box-shadow:
-        0 0 0 1px rgba(255,255,255,0.14),
-        0 0 0 2px rgba(0,0,0,0.6),
-        0 0 0 2.5px rgba(255,255,255,0.07),
-        0 40px 80px rgba(0,0,0,0.35),
-        0 8px 20px rgba(0,0,0,0.20);
-      position: relative;
-    }
-    /* Volume buttons */
-    .phone-frame::before {
-      content: '';
-      position: absolute; left: -2.5px; top: 110px;
-      width: 2.5px; height: 36px;
-      background: #3A3A3C; border-radius: 2px 0 0 2px;
-      box-shadow: 0 44px 0 #3A3A3C;
-    }
-    /* Side button */
-    .phone-frame::after {
-      content: '';
-      position: absolute; right: -2.5px; top: 110px;
-      width: 2.5px; height: 56px;
-      background: #3A3A3C; border-radius: 0 2px 2px 0;
-    }
-    .phone-screen {
-      width: 100%; height: 100%;
-      border-radius: 47px; overflow: hidden;
-      position: relative; background: #000;
-      isolation: isolate;
-    }
-    /* Overlay pill above screenshots */
-    .phone-screen::after {
-      content: '';
-      position: absolute; top: 14px; left: 50%;
-      transform: translateX(-50%);
-      width: 88px; height: 28px;
-      background: #000; border-radius: 20px; z-index: 20;
-      pointer-events: none;
-    }
+/* camera section: the real camera screen with its four controls highlighted */
+.camera { padding: 48px 56px 56px; }
+.cam-head { display: grid; gap: 14px; max-width: 40em; }
+.cam-stage { display: flex; justify-content: center; }
+.camera .phone { max-width: 290px; margin: 150px 300px 0 200px; }
+.screen { position: relative; width: 100%; height: 100%; }
+.hot { position: absolute; transform: translate(-50%, -50%); width: var(--w); height: var(--h); border-radius: 999px; border: 2.5px solid var(--red); box-shadow: 0 0 0 4px rgba(217, 59, 26, 0.22); pointer-events: none; }
+/* numbers sit off the phone, joined to their highlight by a thin line */
+.lead { position: absolute; background: var(--red); pointer-events: none; }
+.lead b { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font: 700 12px/1 var(--display); }
+.lead.r { height: 2px; transform: translateY(-50%); left: var(--x); right: -40px; }
+.lead.r b { right: -24px; top: 50%; transform: translateY(-50%); }
+.lead.l { height: 2px; transform: translateY(-50%); left: -40px; right: calc(100% - var(--x)); }
+.lead.l b { left: -24px; top: 50%; transform: translateY(-50%); }
+.lead.u { width: 2px; transform: translateX(-50%); top: -40px; height: calc(var(--y) + 40px); }
+.lead.u b { top: -24px; left: 50%; transform: translateX(-50%); }
+/* descriptions beside each number (wide screens) */
+.lbl { position: absolute; width: 250px; font-size: 14.5px; line-height: 1.45; color: var(--ink-soft); }
+.lbl strong { display: block; font: 650 16px/1.3 var(--display); color: var(--ink); margin-bottom: 2px; }
+.lead.r .lbl { left: calc(100% + 34px); top: 50%; transform: translateY(-50%); }
+.lead.u .lbl { top: -40px; transform: translateY(-50%); }
+.lead.u.to-left .lbl { right: calc(50% + 22px); text-align: right; }
+.lead.u.to-right .lbl { left: calc(50% + 22px); }
+.cam-list { display: none; }
+.camera .cam-list { list-style: none; margin: 32px 0 0; padding: 0; gap: 24px; }
+.cam-list li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; }
+.cam-list strong { display: block; font: 650 17px/1.3 var(--display); margin-bottom: 2px; }
+.cam-list p { color: var(--ink-soft); font-size: 15.5px; }
 
-    /* ─── APP SCREENS ─── */
-    .app-screen {
-      position: absolute; inset: 0;
-      opacity: 0; transition: opacity 0.55s ease, transform 0.55s ease;
-      transform: translateY(12px);
-      display: flex; flex-direction: column;
-      overflow: hidden;
-    }
-    .app-screen.active { opacity: 1; transform: translateY(0); }
+/* teams */
+.team { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: center; padding: 48px 56px; }
+.team-visual { position: relative; padding-left: 150px; padding-bottom: 44px; }
+.team-visual .phone { max-width: 260px; }
+.team-visual .comments { position: absolute; left: 0; bottom: 0; width: 340px; height: auto; filter: drop-shadow(0 22px 30px rgba(28, 35, 41, 0.28)); }
 
-    /* Screen status bar shared */
-    .s-statusbar {
-      display: flex; justify-content: space-between; align-items: center;
-      padding: 14px 18px 6px;
-      font-size: 11px; font-weight: 700;
-      flex-shrink: 0;
-    }
+/* paired features */
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.feature { padding: 36px; display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 30px; align-items: center; }
+.feature .phone { max-width: 190px; border-radius: 32px; padding: 6px; }
+.feature .phone video, .feature .phone img { border-radius: 27px; }
+.feature div > p { color: var(--ink-soft); margin-top: 10px; }
 
-    /* === Screen 1: AI Punchlist === */
-    .s-ai { background: #F7FBFF; }
-    .s-ai .s-statusbar { color: var(--dark); }
-    .s-ai-header {
-      padding: 4px 16px 10px;
-      font-size: 15px; font-weight: 700; color: var(--dark);
-    }
-    .s-ai-photo {
-      margin: 0 16px 12px;
-      height: 100px; border-radius: 14px;
-      background: linear-gradient(135deg, #a8edea, #fed6e3);
-      position: relative; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
-    }
-    .s-ai-photo-icon { font-size: 28px; }
-    .s-ai-photo-caption {
-      position: absolute; bottom: 0; left: 0; right: 0;
-      background: rgba(0,0,0,0.52);
-      color: #fff; font-size: 9px; padding: 5px 10px;
-      display: flex; align-items: center; gap: 4px;
-    }
-    .s-ai-label {
-      padding: 0 16px 8px;
-      font-size: 10px; font-weight: 700; color: var(--blue);
-      text-transform: uppercase; letter-spacing: 0.6px;
-    }
-    .ai-row {
-      margin: 0 16px 7px;
-      background: #fff; border-radius: 10px; padding: 9px 11px;
-      display: flex; gap: 8px; align-items: flex-start;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-    }
-    .ai-row-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--blue); margin-top: 3px; flex-shrink: 0;
-    }
-    .ai-row-text { font-size: 9.5px; color: var(--dark); line-height: 1.45; }
-    .s-ai-actions {
-      margin: 10px 16px 0;
-      display: flex; gap: 8px;
-    }
-    .s-btn {
-      flex: 1; padding: 9px 6px; border-radius: 10px;
-      font-size: 10px; font-weight: 600; text-align: center;
-    }
-    .s-btn-primary { background: var(--blue); color: #fff; }
-    .s-btn-ghost { background: #E5E5EA; color: var(--dark); }
+/* report */
+.report { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: 56px; align-items: center; padding: 40px; }
+.report-viewer { display: grid; gap: 10px; justify-items: center; }
+.pdf-window { width: 100%; max-width: 430px; height: 540px; overflow: hidden; background: var(--page); border-radius: var(--r-md); padding: 18px 18px 0; }
+.pdf-reel { display: grid; gap: 14px; will-change: transform; }
+.pdf-reel img { width: 100%; height: auto; border-radius: 6px; background: #fff; box-shadow: 0 8px 24px -14px rgba(28,35,41,0.35); }
+/* rests on page 1, glides down two pages in one smooth move, rests, then fades back to the top */
+@media (prefers-reduced-motion: no-preference) {
+  .pdf-window.playing .pdf-reel { animation: pdf-glide 13s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+  .pdf-window.playing { animation: pdf-fade 13s linear infinite; }
+}
+@keyframes pdf-glide {
+  0%, 20%   { transform: translateY(0); }
+  70%, 100% { transform: translateY(-49.6%); }
+}
+@keyframes pdf-fade {
+  0%, 91%  { opacity: 1; }
+  96%      { opacity: 0; }
+  100%     { opacity: 1; }
+}
+.viewer-note { text-align: center; }
+.points { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.points strong { display: block; font: 650 18px/1.3 var(--display); margin-bottom: 4px; }
+.points p { color: var(--ink-soft); }
 
-    /* === Screen 2: Camera === */
-    .s-cam { background: #000; }
-    .s-cam .s-statusbar { color: #fff; }
-    .s-cam-vf {
-      flex: 1; position: relative;
-      background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
-    }
-    .s-cam-grid {
-      position: absolute; inset: 0;
-      background-image:
-        linear-gradient(rgba(255,255,255,0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.06) 1px, transparent 1px);
-      background-size: 40px 40px;
-    }
-    .s-cam-crosshair {
-      position: absolute;
-      width: 60px; height: 60px;
-      border: 2px solid rgba(255,255,255,0.7);
-      border-radius: 12px;
-    }
-    .s-cam-crosshair::before, .s-cam-crosshair::after {
-      content: ''; position: absolute;
-      background: rgba(255,255,255,0.9);
-    }
-    .s-cam-crosshair::before {
-      left: 50%; top: -8px; width: 1px; height: calc(100% + 16px);
-      transform: translateX(-50%);
-    }
-    .s-cam-crosshair::after {
-      top: 50%; left: -8px; height: 1px; width: calc(100% + 16px);
-      transform: translateY(-50%);
-    }
-    .s-cam-compass {
-      position: absolute; top: 14px; left: 0; right: 0;
-      display: flex; justify-content: center;
-    }
-    .compass-pill {
-      background: rgba(0,0,0,0.55);
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 20px; padding: 5px 14px;
-      display: flex; align-items: center; gap: 6px;
-      font-size: 10px; color: #fff; font-weight: 600;
-    }
-    .compass-arrow { color: var(--blue); font-size: 13px; }
-    .s-cam-bar {
-      background: #111; padding: 14px 20px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .cam-flash-btn {
-      width: 36px; height: 36px; border-radius: 50%;
-      background: rgba(255,220,0,0.2);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 16px;
-    }
-    .cam-shutter {
-      width: 52px; height: 52px; border-radius: 50%;
-      background: #fff;
-      border: 3px solid rgba(255,255,255,0.4);
-      box-shadow: 0 0 0 4px rgba(255,255,255,0.15);
-    }
-    .cam-gallery {
-      width: 36px; height: 36px; border-radius: 8px;
-      background: linear-gradient(135deg, #a8edea, #fed6e3);
-    }
+/* projects */
+.library { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 64px; align-items: center; padding: 48px 56px; }
+.checks { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 10px; }
+.checks li { padding-left: 28px; position: relative; }
+.checks li::before { content: ""; position: absolute; left: 2px; top: 0.42em; width: 11px; height: 6px; border-left: 2px solid var(--red); border-bottom: 2px solid var(--red); transform: rotate(-45deg); }
 
-    /* === Screen 3: PDF Report === */
-    .s-pdf { background: #F2F2F7; }
-    .s-pdf .s-statusbar { color: var(--dark); }
-    .s-pdf-header {
-      padding: 4px 16px 10px;
-      font-size: 15px; font-weight: 700; color: var(--dark);
-    }
-    .s-pdf-doc {
-      margin: 0 14px;
-      background: #fff; border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.10);
-      overflow: hidden; flex: 1;
-    }
-    .s-pdf-doc-header {
-      background: linear-gradient(135deg, #1C1C1E, #3A3A3C);
-      padding: 12px 14px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .s-pdf-logo-box {
-      width: 42px; height: 28px; border-radius: 6px;
-      background: rgba(255,255,255,0.15);
-      border: 1.5px dashed rgba(255,255,255,0.4);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 8px; color: rgba(255,255,255,0.7);
-    }
-    .s-pdf-title-block { color: #fff; }
-    .s-pdf-title-block .t1 { font-size: 11px; font-weight: 700; }
-    .s-pdf-title-block .t2 { font-size: 8.5px; opacity: 0.6; }
-    .s-pdf-body { padding: 10px 14px; }
-    .s-pdf-section-label {
-      font-size: 8px; font-weight: 700; color: var(--blue);
-      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
-    }
-    .s-pdf-item {
-      display: flex; gap: 6px; margin-bottom: 6px; align-items: flex-start;
-    }
-    .s-pdf-item-num {
-      font-size: 8.5px; font-weight: 700; color: var(--blue);
-      min-width: 14px;
-    }
-    .s-pdf-item-text { font-size: 8.5px; color: var(--dark); line-height: 1.4; }
-    .s-pdf-img-row {
-      display: flex; gap: 5px; margin-top: 8px;
-    }
-    .s-pdf-thumb {
-      flex: 1; height: 42px; border-radius: 7px;
-      background: linear-gradient(135deg, #a8edea, #fed6e3);
-    }
-    .s-pdf-thumb:nth-child(2) {
-      background: linear-gradient(135deg, #ffecd2, #fcb69f);
-    }
+/* pricing */
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.plan { padding: 34px 36px 36px; display: grid; gap: 12px; align-content: start; }
+.plan .price { font: 760 46px/1 var(--display); font-stretch: 104%; font-variant-numeric: tabular-nums; }
+.plan .price span { font: 400 17px/1 var(--body); color: var(--ink-soft); }
+.ph { background: #FFF1A8; padding: 0 4px; border-radius: 4px; }
+.includes-card { margin-top: 24px; padding: 30px 36px; }
+.includes { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 40px; }
+.credit-note { margin-top: 18px; max-width: 46em; }
 
-    /* === Screen 4: Autodesk Build === */
-    .s-ad { background: #F7F7F7; }
-    .s-ad .s-statusbar { color: var(--dark); }
-    .s-ad-header {
-      padding: 4px 16px 10px;
-      font-size: 15px; font-weight: 700; color: var(--dark);
-    }
-    .s-ad-card {
-      margin: 0 14px 10px;
-      background: #fff; border-radius: 12px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
-      padding: 12px 14px;
-    }
-    .s-ad-card-top {
-      display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
-    }
-    .s-ad-icon {
-      width: 32px; height: 32px; border-radius: 8px;
-      background: #E8501A;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 14px; color: #fff; font-weight: 800;
-      flex-shrink: 0;
-    }
-    .s-ad-name { font-size: 12px; font-weight: 700; color: var(--dark); }
-    .s-ad-sub { font-size: 9.5px; color: var(--muted); }
-    .s-ad-progress {
-      height: 4px; background: #E5E5EA; border-radius: 4px; overflow: hidden;
-      margin-bottom: 6px;
-    }
-    .s-ad-progress-bar {
-      height: 100%; width: 72%; background: #E8501A; border-radius: 4px;
-    }
-    .s-ad-stat-row {
-      display: flex; gap: 8px;
-    }
-    .s-ad-stat {
-      flex: 1; background: #F8F8F8; border-radius: 8px;
-      padding: 8px; text-align: center;
-    }
-    .s-ad-stat-num { font-size: 14px; font-weight: 800; color: var(--dark); }
-    .s-ad-stat-label { font-size: 8.5px; color: var(--muted); }
-    .s-ad-sync-btn {
-      margin: 4px 14px 0;
-      background: #E8501A; color: #fff;
-      border-radius: 10px; padding: 10px;
-      font-size: 11px; font-weight: 700;
-      text-align: center;
-    }
+/* faq */
+.faq { display: grid; gap: 12px; max-width: 52em; }
+.faq details { background: var(--card); border-radius: var(--r-md); box-shadow: var(--lift); padding: 0 26px; }
+.faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 22px 0; font: 620 18px/1.3 var(--display); font-stretch: 102%; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--page); display: grid; place-items: center; font: 500 20px/1 var(--body); color: var(--ink); transition: transform 0.2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { padding: 0 0 22px; color: var(--ink-soft); max-width: 40em; }
 
-    /* === Screen 5: Project Gallery === */
-    .s-proj { background: #F2F2F7; }
-    .s-proj .s-statusbar { color: var(--dark); }
-    .s-proj-header {
-      padding: 4px 16px 10px;
-      font-size: 15px; font-weight: 700; color: var(--dark);
-    }
-    .s-proj-search {
-      margin: 0 16px 10px;
-      background: #E5E5EA; border-radius: 10px;
-      padding: 8px 12px; font-size: 10px; color: var(--muted);
-      display: flex; align-items: center; gap: 6px;
-    }
-    .s-proj-grid {
-      padding: 0 14px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
-    }
-    .s-proj-card {
-      background: #fff; border-radius: 12px;
-      overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,0.08);
-    }
-    .s-proj-thumb {
-      height: 60px;
-    }
-    .s-proj-thumb.t1 { background: linear-gradient(135deg, #667eea, #764ba2); }
-    .s-proj-thumb.t2 { background: linear-gradient(135deg, #f093fb, #f5576c); }
-    .s-proj-thumb.t3 { background: linear-gradient(135deg, #4facfe, #00f2fe); }
-    .s-proj-thumb.t4 { background: linear-gradient(135deg, #43e97b, #38f9d7); }
-    .s-proj-info { padding: 7px 8px; }
-    .s-proj-name { font-size: 9.5px; font-weight: 700; color: var(--dark); }
-    .s-proj-meta { font-size: 8.5px; color: var(--muted); }
+/* closing */
+.closing { padding-block: 104px 88px; }
+.closing-box { background: var(--ink); color: #fff; border-radius: var(--r-lg); padding: 56px 60px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px; }
+.closing-box h2 { color: #fff; max-width: 14em; }
+.closing-box .btn { background: #fff; color: var(--ink); }
+.closing-box .btn:hover { background: #F2F3F5; }
 
-    /* ─── SCROLL SIDE ─── */
-    .scroll-side {
-      width: 50%;
-      flex-shrink: 0;
-    }
-    .feature-block {
-      min-height: 100vh;
-      display: flex; flex-direction: column; justify-content: center;
-      padding: 80px 64px;
-    }
-    .feature-block:first-child { padding-top: 0; }
-    .feat-num {
-      font-size: 12px; font-weight: 700; letter-spacing: 1.5px;
-      text-transform: uppercase; color: var(--blue);
-      margin-bottom: 18px;
-    }
-    .feature-block h2 {
-      font-size: clamp(28px, 3vw, 42px);
-      font-weight: 800; letter-spacing: -1.2px;
-      color: #F5F5F7; line-height: 1.1; margin-bottom: 18px;
-    }
-    .feature-block p {
-      font-size: 18px; color: var(--muted);
-      line-height: 1.7; max-width: 400px; margin-bottom: 28px;
-    }
-    .feat-tags { display: flex; flex-direction: column; gap: 10px; }
-    .feat-tag {
-      display: inline-flex; align-items: center; gap: 12px;
-      background: rgba(44,44,46,0.80);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid rgba(255,255,255,0.10);
-      box-shadow: 0 2px 16px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.06);
-      padding: 12px 18px; border-radius: 14px;
-      font-size: 14px; font-weight: 500; color: var(--text); width: fit-content;
-    }
-    .feat-tag::before {
-      content: '';
-      display: block; width: 5px; height: 5px; border-radius: 50%;
-      background: var(--blue); flex-shrink: 0; opacity: 0.85;
-    }
+.site-footer { padding-block: 0 calc(36px + env(safe-area-inset-bottom, 0px)); }
+.site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; color: var(--ink-soft); }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 22px; }
+.site-footer a { text-decoration: none; }
+.site-footer a:hover { color: var(--ink); }
 
-    /* ─── CTA SECTION ─── */
-    .cta-section {
-      background: #2C2C2E;
-      padding: 100px 40px;
-      text-align: center;
-    }
-    .cta-section h2 {
-      font-size: clamp(32px, 5vw, 60px);
-      font-weight: 800; letter-spacing: -2px;
-      color: #fff; margin-bottom: 16px;
-    }
-    .cta-section p {
-      font-size: 18px; color: rgba(255,255,255,0.55);
-      max-width: 480px; margin: 0 auto 40px; line-height: 1.6;
-    }
-    .btn-appstore-light {
-      display: inline-flex; align-items: center; gap: 12px;
-      background: #fff; color: var(--dark);
-      padding: 14px 28px; border-radius: 16px;
-      text-decoration: none; font-weight: 700; font-size: 16px;
-      transition: transform 0.2s, opacity 0.2s;
-    }
-    .btn-appstore-light:hover { transform: scale(1.03); opacity: 0.93; }
-    .btn-appstore-light svg { width: 24px; height: 24px; fill: var(--dark); }
-
-    /* ─── FOOTER ─── */
-    footer {
-      background: #1C1C1E;
-      border-top: 1px solid #2C2C2E;
-      padding: 40px;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 16px;
-    }
-    .footer-logo {
-      font-size: 17px; font-weight: 800; letter-spacing: -0.5px;
-      color: #fff; text-decoration: none;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .footer-logo span { color: var(--blue); }
-    .footer-links { display: flex; gap: 24px; }
-    .footer-links a {
-      color: rgba(255,255,255,0.45); text-decoration: none;
-      font-size: 14px; transition: color 0.2s;
-    }
-    .footer-links a:hover { color: rgba(255,255,255,0.85); }
-    .footer-copy { color: rgba(255,255,255,0.3); font-size: 13px; }
-
-    /* ─── PHONE END SCREEN ─── */
-    .phone-end-screen {
-      position: absolute; inset: 0;
-      display: flex; align-items: flex-end; justify-content: center;
-      padding-bottom: 36px;
-      background: #111113;
-      opacity: 0;
-      transition: opacity 0.8s ease;
-      z-index: 15;
-      pointer-events: none;
-    }
-    .phone-end-screen span {
-      font-size: 72px; font-weight: 800;
-      color: var(--blue); letter-spacing: -4px; line-height: 1;
-    }
-    .phone-side.show-end .phone-end-screen { opacity: 1; }
-
-    /* ─── HAMBURGER (mobile only) ─── */
-    .mobile-nav-right { display: none; align-items: center; gap: 10px; }
-    .mobile-nav-right .nav-cta {
-      background: #F5F5F7; color: #1C1C1E;
-      padding: 7px 14px; border-radius: 20px;
-      font-weight: 600; font-size: 13px;
-      text-decoration: none;
-    }
-    .mobile-nav-right .nav-cta:hover { opacity: 0.85; color: #1C1C1E; }
-    .hamburger {
-      display: flex; flex-direction: column; justify-content: center; gap: 5px;
-      background: none; border: none; cursor: pointer; padding: 8px; border-radius: 8px;
-    }
-    .hamburger span {
-      display: block; width: 22px; height: 2px;
-      background: #F5F5F7; border-radius: 2px;
-      transition: transform 0.25s, opacity 0.25s;
-    }
-    nav.nav-open .hamburger span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-    nav.nav-open .hamburger span:nth-child(2) { opacity: 0; }
-    nav.nav-open .hamburger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-    /* ─── RESPONSIVE ─── */
-    @media (max-width: 768px) {
-
-      /* ── NAV ── */
-      nav { padding: 0 16px; }
-      .nav-links { display: none; }           /* hide desktop links */
-      .mobile-nav-right { display: flex; }    /* show App Store + hamburger */
-
-      /* Mobile dropdown when open */
-      nav.nav-open .nav-links {
-        display: flex; flex-direction: column;
-        position: absolute; top: 62px; left: 0; right: 0;
-        background: rgba(17,17,19,0.97);
-        backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-        border-bottom: 1px solid var(--border);
-        padding: 24px 24px 28px; gap: 22px; z-index: 199;
-      }
-      nav.nav-open .nav-links li { display: flex; }
-      nav.nav-open .nav-links li:last-child { display: none; } /* App Store already visible */
-      nav.nav-open .nav-links a { font-size: 18px; font-weight: 600; color: #F5F5F7; }
-
-      /* ── FEATURES — vertical, phone sticky at top ── */
-      .features-wrap { flex-direction: column; }
-
-      /* Phone sits on top of everything — z-index: 20 keeps it always visible */
-      .phone-side {
-        width: 100%; height: 60vh;
-        position: sticky; top: 62px;
-        z-index: 20; background: var(--bg);
-        flex-shrink: 0;
-      }
-
-      /* Gradient at bottom of screenshot fades into page */
-      .phone-side::after {
-        content: '';
-        position: absolute; bottom: 0; left: 0; right: 0;
-        height: 100px;
-        background: linear-gradient(to bottom, transparent 0%, var(--bg) 100%);
-        z-index: 2; pointer-events: none;
-      }
-
-      /* Strip the phone frame entirely — just the screenshot */
-      .phone-frame {
-        width: 100%; height: 100%;
-        background: transparent; border-radius: 0;
-        padding: 0; box-shadow: none;
-      }
-      .phone-frame::before, .phone-frame::after { display: none; }
-      .phone-screen { border-radius: 0; background: #000; }
-      .phone-screen::after { display: none; }
-
-      /* Larger VIF end screen text on mobile */
-      .phone-end-screen span { font-size: 22vw; }
-
-      /* Text scrolls below phone, disappears behind it as it moves up */
-      .scroll-side {
-        width: 100%; position: relative; z-index: 5;
-      }
-
-      .feature-block {
-        min-height: 80vh;
-        padding: 28px 24px 48px;
-        background: var(--bg);
-      }
-
-      .feat-tags { display: none; }
-
-      footer { flex-direction: column; align-items: flex-start; }
-    }
-  </style>
+/* responsive */
+@media (max-width: 1060px) {
+  .camera .phone { margin: 64px auto 0; }
+  .lbl { display: none; }
+  .camera .cam-list { display: grid; }
+}
+@media (max-width: 1000px) {
+  .hero-card { grid-template-columns: minmax(0, 1fr); padding: 44px 40px; }
+  .hero-visual { justify-content: center; }
+  .report, .library, .team { grid-template-columns: minmax(0, 1fr); }
+  .team-visual { justify-self: center; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .library .phone { margin: 0 auto; }
+  .facts { gap: 16px; padding: 24px 28px; }
+  .facts dd { font-size: 15px; }
+}
+@media (max-width: 700px) {
+  body { font-size: 16px; }
+  .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .nav a:not(.btn) { display: none; }
+  .hero { padding-block: 20px 0; }
+  .hero-card { padding: 32px 22px 28px; gap: 32px; border-radius: 24px; }
+  .hero-visual { flex-direction: column; gap: 18px; }
+  .hero-visual .phone { max-width: 210px; }
+  .item { order: 1; width: 100%; max-width: 300px; padding: 14px 16px; }
+  .item p { font-size: 12px; }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 10px 22px; }
+  .facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; }
+  .facts > div + div { border-top: 1px solid var(--hair); }
+  .facts dt { margin: 0; }
+  .facts dd { text-align: right; }
+  .section { padding-block: 72px 0; }
+  .library, .report, .team { padding: 24px 20px; gap: 32px; }
+  .team-visual { padding-left: 0; padding-bottom: 0; display: grid; justify-items: center; }
+  .team-visual .phone { max-width: 230px; }
+  .team-visual .comments { position: relative; bottom: auto; width: min(320px, 100%); margin-top: -150px; }
+  .camera { padding: 28px 20px 32px; }
+  .camera .phone { max-width: 230px; }
+  .steps li { gap: 10px; }
+  .flow { padding: 32px 24px; }
+  .feature { grid-template-columns: minmax(0, 1fr); padding: 24px; }
+  .feature .phone { margin: 0 auto; }
+  .pdf-window { height: 460px; padding: 12px 12px 0; }
+  .plans { grid-template-columns: minmax(0, 1fr); }
+  .includes-card { padding: 24px; }
+  .includes { grid-template-columns: minmax(0, 1fr); }
+  .closing-box { padding: 36px 24px; }
+}
+</style>
 </head>
 <body>
 
-  <!-- NAV -->
-  <nav>
-    <a href="index.html" class="nav-logo"><img src="logo.png" class="logo-img" alt="">VIF</a>
-    <ul class="nav-links">
-      <li><a href="about.html">About</a></li>
-      <li><a href="contact.html">Contact</a></li>
-      <li><a href="privacy.html">Privacy</a></li>
-      <li><a href="#" class="nav-cta">App Store ↗</a></li>
-    </ul>
-    <!-- Mobile: App Store + hamburger -->
-    <div class="mobile-nav-right">
-      <a href="#" class="nav-cta" style="font-size:13px;padding:7px 14px;">App Store ↗</a>
-      <button class="hamburger" aria-label="Open menu">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </nav>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="VIF home"><img src="logo.png" alt="">VIF</a>
+    <nav class="nav" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#report">Reports</a>
+      <a href="#teams">Teams</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn" href="#">Get the app</a>
+    </nav>
+  </div>
+</header>
 
-  <!-- HERO -->
+<main id="top">
+
   <section class="hero">
+    <div class="wrap">
+      <div class="card hero-card">
+        <div class="hero-copy">
+          <h1>Photo in.<br>Punch item out.</h1>
+          <p class="lede">Point your iPhone at a defect. VIF describes the problem, tags the location and trade, and writes the repair, ready to drop into your punchlist report.</p>
+          <div class="cta-row">
+            <a class="btn" href="#">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98l-.09.06c-.22.14-2.19 1.28-2.17 3.8.03 3.02 2.65 4.03 2.68 4.04l-.06.18zM13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+              Download on the App Store
+            </a>
+            <span class="cta-note">Free for 7 days. No account to create.</span>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="phone"><video id="hero-clip" src="clip-ai-v4.mp4" poster="clip-ai-v4.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Taking a photo, tagging the location and generating a punch item in VIF"></video></div>
+          <article class="item" id="hero-item" aria-label="Example generated punch item">
+            <div class="item-head"><span>Generated</span><span class="pill">OPEN</span></div>
+            <h3>Repair door alignment</h3>
+            <div class="meta"><span class="chip">Hallway Closet</span><span class="chip">08 Openings</span></div>
+            <p>Refasten or reset the affected hinge hardware so hinge leaves sit flush and all fasteners are fully seated.</p>
+            <div class="item-foot">
+              <span class="trade">General Construction</span>
+              <span class="conds">
+                <span class="cond"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 15.5 10.2 10.2 15.5 8.5 13.8 13.8Z" fill="currentColor"/></svg>View looking Northwest</span>
+                <span class="cond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A5.5 5.5 0 0 0 7.1 9.1 4.5 4.5 0 0 0 7 18Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>50° Cloudy</span>
+              </span>
+            </div>
+          </article>
+        </div>
+      </div>
 
-    <div class="hero-wordmark" aria-label="VIF">
-      <span class="hero-otch">VIF</span>
-    </div>
-
-    <h1>Field documentation,<br><span>reinvented.</span></h1>
-    <p class="hero-sub">
-      Capture a photo. VIF writes the rest.
-    </p>
-    <p style="font-size: 13px; color: var(--muted); margin-top: -28px; margin-bottom: 44px; letter-spacing: 0.1px;">Powered by AI. Available on iOS, iPadOS &amp; macOS.</p>
-    <a href="#" class="btn-appstore">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98l-.09.06c-.22.14-2.19 1.28-2.17 3.8.03 3.02 2.65 4.03 2.68 4.04l-.06.18zM13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-      Download on the App Store
-    </a>
-    <div class="scroll-hint">
-      <span>Scroll to explore</span>
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="6 9 12 15 18 9"/>
-      </svg>
+      <dl class="card facts" aria-label="At a glance">
+        <div><dt>Runs on</dt><dd>iPhone and iPad</dd></div>
+        <div><dt>Free trial</dt><dd>7 days</dd></div>
+        <div><dt>AI analysis</dt><dd>500 credits a month</dd></div>
+        <div><dt>Reports</dt><dd>PDF with your logo</dd></div>
+        <div><dt>Sync</dt><dd>Your own iCloud</dd></div>
+      </dl>
     </div>
   </section>
 
-  <!-- FEATURES: Sticky phone + scroll text -->
-  <div class="features-wrap">
-
-    <!-- Sticky Phone -->
-    <div class="phone-side">
-      <div class="phone-frame">
-        <div class="phone-screen">
-
-          <!-- Screen 1: AI Punchlist -->
-          <!-- Screen 1: AI Punchlist -->
-          <div class="app-screen active" id="screen-1">
-            <img src="screen01.PNG" alt="AI Punchlist screen" style="width:100%;height:100%;object-fit:cover;object-position:bottom;display:block;">
-          </div>
-
-          <!-- Screen 1a: Editing -->
-          <div class="app-screen" id="screen-1a">
-            <video src="screen01a.MP4" loop muted playsinline style="width:100%;height:100%;object-fit:cover;object-position:0 15%;display:block;"></video>
-          </div>
-
-          <!-- Screen 2: Camera -->
-          <div class="app-screen" id="screen-2">
-            <img src="screen02.PNG" alt="Camera screen" style="width:100%;height:100%;object-fit:cover;object-position:top;display:block;">
-          </div>
-
-          <!-- Screen 3: PDF Report -->
-          <div class="app-screen" id="screen-3">
-            <img src="screen03.PNG" alt="PDF Report screen" style="width:100%;height:100%;object-fit:cover;object-position:0 15%;display:block;">
-          </div>
-
-          <!-- Screen 4: Autodesk Build -->
-          <div class="app-screen" id="screen-4">
-            <img src="screen04.PNG" alt="Autodesk Build screen" style="width:100%;height:100%;object-fit:cover;object-position:0 15%;display:block;">
-          </div>
-
-          <!-- Screen 5: Projects -->
-          <div class="app-screen" id="screen-5">
-            <img src="screen05.PNG" alt="Projects screen" style="width:100%;height:100%;object-fit:cover;object-position:0 15%;display:block;">
-          </div>
-
-          <!-- Screen 6: AI Search -->
-          <div class="app-screen" id="screen-6">
-            <img src="screen06.PNG" alt="AI Search screen" style="width:100%;height:100%;object-fit:cover;object-position:0 18%;display:block;">
-          </div>
-
-          <!-- End screen: fades in when CTA section is reached -->
-          <div class="phone-end-screen">
-            <span>VIF</span>
-          </div>
-
-        </div><!-- /phone-screen -->
-      </div><!-- /phone-frame -->
-    </div><!-- /phone-side -->
-
-    <!-- Scroll Side -->
-    <div class="scroll-side">
-
-      <div class="feature-block" data-screen="1">
-        <div class="feat-num">AI-Powered</div>
-        <h2>Snap a photo.<br>Get a punchlist.</h2>
-        <p>
-          Point your camera at any issue, and VIF's AI analyzes the scene and generates a complete list of repairs.
-        </p>
-        <div class="feat-tags">
-          <div class="feat-tag">AI-generated punch items from photos</div>
-          <div class="feat-tag">Add context to focus the AI on what matters</div>
-          <div class="feat-tag">Report ready in seconds, not hours</div>
-        </div>
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>From the walk to the report in three steps</h2>
+        <p class="lede">Everything happens on the phone in your hand, so the punchlist is finished before you leave the site.</p>
       </div>
-
-      <div class="feature-block" data-screen="1a">
-        <div class="feat-num">Editing</div>
-        <h2>Tweak, reorder,<br>make it yours.</h2>
-        <p>
-          VIF gives you the first draft; you make the final call. Every AI-generated punch item is fully editable. Tap to rename, reorder, remove, edit, or even add your own items on the spot.
-        </p>
-        <div class="feat-tags">
-          <div class="feat-tag">Tap any item to edit inline</div>
-          <div class="feat-tag">Reorder items with a drag</div>
-          <div class="feat-tag">Add your own items anytime</div>
-        </div>
+      <div class="card flow">
+        <ol class="steps">
+          <li><span class="num">1</span><div><h3>Take the photo</h3><p>The VIF camera records which way you were facing, keeps the shot level and has a built-in light for dark rooms. Tag the room with one tap.</p></div></li>
+          <li><span class="num">2</span><div><h3>Generate the punch item</h3><p>VIF looks at the photo, describes the defect and its likely cause, assigns the trade and CSI division, and suggests the repairs.</p></div></li>
+          <li><span class="num">3</span><div><h3>Review and send</h3><p>Adjust the wording, reorder the repairs, then export a branded PDF report and share it by email or AirDrop.</p></div></li>
+        </ol>
       </div>
-
-      <div class="feature-block" data-screen="2">
-        <div class="feat-num">Smart Camera</div>
-        <h2>Every photo knows<br>its direction.</h2>
-        <p>
-          VIF's custom camera captures directional coordinates automatically — so each photo is stamped with the compass heading of the shot. A built-in flashlight ensures dark rooms are never a problem, and a built-in level keeps every shot straight.
-        </p>
-        <div class="feat-tags">
-          <div class="feat-tag">Auto direction stamp on every photo</div>
-          <div class="feat-tag">Integrated flashlight for dark spaces</div>
-          <div class="feat-tag">Captions placed automatically</div>
-        </div>
-      </div>
-
-      <div class="feature-block" data-screen="3">
-        <div class="feat-num">Professional Reports</div>
-        <h2>Branded PDFs you'll<br>be proud to send.</h2>
-        <p>
-          Generate polished, professional PDF reports with your own company logo. Every report includes your photos, punch items, and project details — formatted and ready to share with clients and contractors.
-        </p>
-        <div class="feat-tags">
-          <div class="feat-tag">Upload your company logo</div>
-          <div class="feat-tag">Clean, professional PDF layout</div>
-          <div class="feat-tag">Share instantly via email or AirDrop</div>
-        </div>
-      </div>
-
-      <div class="feature-block" data-screen="4">
-        <div class="feat-num">Autodesk Build</div>
-        <h2>Push punch items<br>to your workflow.</h2>
-        <p>
-          Already using Autodesk Build? VIF connects directly, letting you push punchlist items straight into your existing project without re-entering a single detail.
-        </p>
-        <div class="feat-tags">
-          <div class="feat-tag">Direct Autodesk Build integration</div>
-          <div class="feat-tag">One-tap push — no copy/paste</div>
-          <div class="feat-tag">Keeps your team's workflow in sync</div>
-        </div>
-      </div>
-
-      <div class="feature-block" data-screen="5">
-        <div class="feat-num">Project Management</div>
-        <h2>All your projects<br>in one place.</h2>
-        <p>
-          VIF keeps a clean library of every project, its photos, and its reports. Browse your job-site photos independently of punchlists — a full visual record always at your fingertips.
-        </p>
-        <div class="feat-tags">
-          <div class="feat-tag">Organized project library</div>
-          <div class="feat-tag">Browse photos by project</div>
-          <div class="feat-tag">Access past reports anytime</div>
-        </div>
-      </div>
-
-      <div class="feature-block" data-screen="6">
-        <div class="feat-num">Intelligent Search</div>
-        <h2>Find anything,<br>instantly.</h2>
-        <p>
-          AI-powered search lets you cut through every project, item, and photo in seconds. Filter by open or closed status, trade, repair type, or any keyword — exactly the way you think on the job site.
-        </p>
-        <div class="feat-tags">
-          <div class="feat-tag">Search open &amp; closed items</div>
-          <div class="feat-tag">Filter by trade or repair type</div>
-          <div class="feat-tag">AI keyword understanding</div>
-        </div>
-      </div>
-
-    </div><!-- /scroll-side -->
-  </div><!-- /features-wrap -->
-
-  <!-- CTA -->
-  <section class="cta-section">
-    <h2>Ready to move faster<br>on the job site?</h2>
-    <p>Download VIF for free and create your first professional punchlist report in minutes.</p>
-    <a href="#" class="btn-appstore-light">
-      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98l-.09.06c-.22.14-2.19 1.28-2.17 3.8.03 3.02 2.65 4.03 2.68 4.04l-.06.18zM13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-      Download on the App Store
-    </a>
+    </div>
   </section>
 
-  <!-- FOOTER -->
-  <footer>
-    <a href="index.html" class="footer-logo"><img src="logo.png" class="logo-img" alt="">VIF</a>
-    <div class="footer-links">
-      <a href="about.html">About</a>
+
+  <section class="section">
+    <div class="wrap pair">
+      <div class="card feature">
+        <div class="phone"><video src="clip-edit.mp4" poster="clip-edit.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Reordering and editing suggested repairs"></video></div>
+        <div><h3>You make the final call</h3><p>Every generated item is a draft. Tap any line to rewrite it, drag repairs into order, delete what doesn't apply, or add your own.</p></div>
+      </div>
+      <div class="card feature">
+        <div class="phone"><img src="screen-projects.png" alt="VIF Projects screen listing three projects with open items and photo counts"></div>
+        <div><h3>Every project in one place</h3><p>Each project keeps its punch items, photos and reports together. Search across all of them by trade, repair type, status or any word.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="report">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>A report you can send as is</h2>
+        <p class="lede">VIF builds the PDF for you: a cover sheet with every observed item, then a page for each item with its photos and repairs.</p>
+      </div>
+      <div class="card report">
+        <div class="report-viewer">
+          <div class="pdf-window" id="pdf-window" role="img" aria-label="Sample VIF punchlist report: the cover sheet, then the item list and the first item page">
+            <div class="pdf-reel">
+              <img src="pdf-page-1.jpg" alt="" width="935" height="1210">
+              <img src="pdf-page-2.jpg" alt="" width="935" height="1210">
+              <img src="pdf-page-3.jpg" alt="" width="935" height="1210">
+              <img src="pdf-page-4.jpg" alt="" width="935" height="1210">
+            </div>
+          </div>
+          <p class="small viewer-note">Sample report</p>
+        </div>
+        <ul class="points">
+          <li><strong>Your company logo</strong><p>Add it once and it appears on every report.</p></li>
+          <li><strong>Open and closed at a glance</strong><p>The cover sheet counts open and closed items, so the status of the walk is clear on page one.</p></li>
+          <li><strong>Grouped your way</strong><p>Group items by location, trade or CSI division, and sort them in the order the job needs.</p></li>
+          <li><strong>Only the items you need</strong><p>Filter a report to open items, closed items, or the items assigned to you.</p></li>
+          <li><strong>Every item on its own page</strong><p>Photos, trade, location and repairs, with page references from the cover sheet.</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="camera">
+    <div class="wrap">
+      <div class="card camera">
+        <div class="cam-head">
+          <h2>A camera made for site photos</h2>
+          <p class="lede">VIF's own camera adds the details a site photo needs, so you never have to write them down.</p>
+        </div>
+        <div class="cam-stage">
+          <div class="phone">
+            <div class="screen">
+              <img src="screen02.PNG" alt="The VIF camera with its compass, level line, flashlight and continuous shooting controls">
+              <span class="hot" style="left:93.4%; top:22.3%; --w:15%; --h:7.5%;"></span>
+              <span class="lead r" style="top:22.3%; --x:100.9%;"><b>1</b><span class="lbl"><strong>Compass</strong>Every photo is stamped with the direction you were facing.</span></span>
+              <span class="hot" style="left:50%; top:49.8%; --w:22%; --h:4%;"></span>
+              <span class="lead r" style="top:49.8%; --x:61%;"><b>2</b><span class="lbl"><strong>Level</strong>A guide line shows when the phone is straight, so walls and openings look square.</span></span>
+              <span class="hot" style="left:38%; top:10.7%; --w:13%; --h:6%;"></span>
+              <span class="lead u to-left" style="left:38%; --y:7.7%;"><b>3</b><span class="lbl"><strong>Flashlight</strong>Light up closets, ceilings and crawl spaces right from the camera.</span></span>
+              <span class="hot" style="left:61.9%; top:10.7%; --w:13%; --h:6%;"></span>
+              <span class="lead u to-right" style="left:61.9%; --y:7.7%;"><b>4</b><span class="lbl"><strong>Continuous shooting</strong>Take photo after photo without leaving the camera.</span></span>
+            </div>
+          </div>
+        </div>
+        <ol class="cam-list">
+          <li><span class="num">1</span><div><strong>Compass</strong><p>Every photo is stamped with the direction you were facing.</p></div></li>
+          <li><span class="num">2</span><div><strong>Level</strong><p>A guide line shows when the phone is straight, so walls and openings look square.</p></div></li>
+          <li><span class="num">3</span><div><strong>Flashlight</strong><p>Light up closets, ceilings and crawl spaces right from the camera.</p></div></li>
+          <li><span class="num">4</span><div><strong>Continuous shooting</strong><p>Take photo after photo without leaving the camera.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="teams">
+    <div class="wrap">
+      <div class="card team">
+        <div>
+          <h2>Built for teams</h2>
+          <p class="lede" style="margin-top:16px">Share a project and everyone on it works from the same punchlist.</p>
+          <ul class="checks">
+            <li>Invite people with a link and choose who can edit</li>
+            <li>Comment on any item and mention a teammate to ask for a check</li>
+            <li>See who confirmed an item before it's closed</li>
+            <li>Sharing runs on iCloud, so nobody creates a new account</li>
+          </ul>
+        </div>
+        <div class="team-visual">
+          <div class="phone"><img src="screen-sharing.jpg" alt="VIF Sharing screen listing the project owner and a teammate who can edit"></div>
+          <img class="comments" src="team-comments.png" alt="Comments on a punch item: one teammate asks another to check and close it, and she confirms it's complete">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>One plan, billed monthly or yearly</h2>
+        <p class="lede">Start with a 7-day free trial that includes every feature and 500 credits.</p>
+      </div>
+      <div class="plans">
+        <div class="card plan">
+          <h3>Monthly</h3>
+          <p class="price"><span class="ph">$__</span> <span>per month</span></p>
+          <p class="small">Cancel anytime in your Apple ID settings.</p>
+        </div>
+        <div class="card plan">
+          <h3>Yearly</h3>
+          <p class="price"><span class="ph">$__</span> <span>per year</span></p>
+          <p class="small">Billed once a year through the App Store.</p>
+        </div>
+      </div>
+      <div class="card includes-card">
+        <ul class="checks includes">
+          <li>500 AI credits every month</li>
+          <li>Unlimited projects, photos and reports</li>
+          <li>Branded PDF reports with your logo</li>
+          <li>Project sharing through iCloud</li>
+        </ul>
+        <p class="small credit-note">One credit analyzes one photo or one written description. Need more in a busy month? Buy a credit pack in the app. Bonus credits never expire.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head"><h2>Questions</h2></div>
+      <div class="faq">
+        <details><summary>Do I need to create an account?</summary><p>No. VIF uses your Apple ID. Your projects live on your device and sync through your own iCloud account.</p></details>
+        <details><summary>Are my photos used to train AI?</summary><p>No. Photos you send for analysis are processed to write your punch item and are not used to train AI models, by us or by our AI provider.</p></details>
+        <details><summary>Can my team work on the same project?</summary><p>Yes. Share a project through iCloud and the people you invite can see its photos, items, comments and reports.</p></details>
+        <details><summary>What happens when the trial ends?</summary><p>Your subscription starts automatically unless you cancel at least 24 hours before the trial ends. If you cancel, your projects stay available to view.</p></details>
+        <details><summary>Which devices does VIF run on?</summary><p>iPhone and iPad.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="wrap">
+      <div class="closing-box">
+        <h2>Bring VIF on your next punch walk</h2>
+        <a class="btn" href="#">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98l-.09.06c-.22.14-2.19 1.28-2.17 3.8.03 3.02 2.65 4.03 2.68 4.04l-.06.18zM13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+          Start your free trial
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>© 2026 Steeltree Labs LLC</span>
+    <nav aria-label="Footer">
       <a href="contact.html">Contact</a>
       <a href="privacy.html">Privacy Policy</a>
-      <a href="#">App Store</a>
-    </div>
-    <span class="footer-copy">© 2026 VIF. All rights reserved.</span>
-  </footer>
+      <a href="terms.html">Terms of Service</a>
+    </nav>
+  </div>
+</footer>
 
-  <script>
-    // Activate the first feature block on load
-    document.querySelector('[data-screen="1"]').classList.add('is-active');
+<script>
+  // Show the generated card right after the photo is taken (6.6 s), just before the location panel appears (7.2 s).
+  (function () {
+    var clip = document.getElementById('hero-clip');
+    var card = document.getElementById('hero-item');
+    if (!clip || !card) return;
+    var DOOR = 6.8;  // just after the shutter, before the Add location panel
+    function sync() { card.classList.toggle('is-waiting', !clip.paused && clip.currentTime < DOOR); }
+    clip.addEventListener('timeupdate', sync);
+    clip.addEventListener('playing', sync);
+    clip.addEventListener('pause', function () { card.classList.remove('is-waiting'); });
+  })();
 
-    const screens = document.querySelectorAll('.app-screen');
-    const blocks  = document.querySelectorAll('.feature-block[data-screen]');
-
-    function activateScreen(id) {
-      if (phoneSide) phoneSide.classList.remove('show-end');
-      screens.forEach(s => {
-        s.classList.remove('active');
-        const v = s.querySelector('video');
-        if (v) { v.pause(); v.currentTime = 0; }
+  (function () {
+    var win = document.getElementById('pdf-window');
+    if (!win || !('IntersectionObserver' in window)) { if (win) win.classList.add('playing'); return; }
+    new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { win.classList.remove('playing'); void win.offsetWidth; win.classList.add('playing'); }
+        else { win.classList.remove('playing'); }
       });
-      const target = document.getElementById('screen-' + id);
-      if (target) {
-        target.classList.add('active');
-        const v = target.querySelector('video');
-        if (v) { v.currentTime = 0; v.play(); }
-      }
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          const screenId = entry.target.dataset.screen;
-          activateScreen(screenId);
-        }
-      });
-    }, {
-      threshold: 0.5,
-      rootMargin: '0px 0px -10% 0px'
-    });
-
-    blocks.forEach(block => observer.observe(block));
-
-    // Fade to VIF end screen when CTA section comes into view — stays visible
-    const phoneSide = document.querySelector('.phone-side');
-    const ctaSection = document.querySelector('.cta-section');
-    if (phoneSide && ctaSection) {
-      const endObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) phoneSide.classList.add('show-end');
-          // Only remove when user scrolls back up (activateScreen handles that)
-        });
-      }, { threshold: 0.05 });
-      endObserver.observe(ctaSection);
-    }
-
-    // Hamburger menu toggle
-    const hamburger = document.querySelector('.hamburger');
-    const navEl = document.querySelector('nav');
-    if (hamburger) {
-      hamburger.addEventListener('click', (e) => {
-        e.stopPropagation();
-        navEl.classList.toggle('nav-open');
-      });
-      document.addEventListener('click', (e) => {
-        if (!navEl.contains(e.target)) navEl.classList.remove('nav-open');
-      });
-    }
-  </script>
-
+    }, { threshold: 0.4 }).observe(win);
+  })();
+</script>
 </body>
 </html>
