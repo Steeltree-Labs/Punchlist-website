@@ -3,241 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>Contact – VIF: Punchlists & Reports</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root {
-      --blue: #D93B1A;
-      --dark: #1C1C1E;
-      --text: #F5F5F7;
-      --muted: #AEAEB2;
-      --bg: #111113;
-      --surface: #2C2C2E;
-      --border: #3A3A3C;
-      --error: #FF3B30;
-      --success: #34C759;
-    }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
-      color: var(--text); background: var(--bg);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* NAV */
-    nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 200;
-      height: 62px;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 0 40px;
-      background: rgba(17,17,19,0.88);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-logo {
-      font-size: 19px; font-weight: 800; letter-spacing: -0.6px;
-      color: #F5F5F7; text-decoration: none;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .logo-img { height: 1em; width: auto; flex-shrink: 0; }
-    .nav-logo span { color: var(--blue); }
-    .nav-links { display: flex; gap: 28px; list-style: none; align-items: center; }
-    .nav-links a {
-      color: var(--text); text-decoration: none;
-      font-size: 15px; font-weight: 500; transition: color 0.2s;
-    }
-    .nav-links a:hover { color: var(--blue); }
-    .nav-links .nav-cta {
-      background: #F5F5F7; color: #1C1C1E;
-      padding: 9px 20px; border-radius: 20px;
-      font-weight: 600; font-size: 14px;
-    }
-    .nav-links .nav-cta:hover { color: #1C1C1E; opacity: 0.85; }
-
-    /* PAGE HERO */
-    .page-hero {
-      padding: 140px 40px 80px;
-      background: linear-gradient(175deg, #2C2C2E 0%, #111113 70%);
-      text-align: center;
-    }
-    .page-hero h1 {
-      font-size: clamp(40px, 7vw, 72px);
-      font-weight: 800; letter-spacing: -2px;
-      color: #F5F5F7; margin-bottom: 20px;
-    }
-    .page-hero p {
-      font-size: 20px; color: var(--muted);
-      max-width: 500px; margin: 0 auto; line-height: 1.6;
-    }
-
-    /* CONTACT LAYOUT */
-    .contact-wrap {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 80px 40px 120px;
-      display: grid;
-      grid-template-columns: 1fr 1.6fr;
-      gap: 60px;
-      align-items: start;
-    }
-
-    /* LEFT: Info */
-    .contact-info h2 {
-      font-size: 22px; font-weight: 700;
-      color: #F5F5F7; letter-spacing: -0.5px;
-      margin-bottom: 16px;
-    }
-    .contact-info p {
-      font-size: 16px; color: var(--muted);
-      line-height: 1.7; margin-bottom: 36px;
-    }
-    .contact-options { display: flex; flex-direction: column; gap: 12px; }
-    .contact-option {
-      display: flex; align-items: flex-start; gap: 14px;
-      background: rgba(44,44,46,0.80);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid rgba(255,255,255,0.09);
-      box-shadow: 0 2px 16px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.06);
-      border-radius: 16px;
-      padding: 16px 18px;
-      transition: box-shadow 0.2s;
-    }
-    .contact-option:hover {
-      box-shadow: 0 4px 24px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.06);
-    }
-    .co-icon {
-      font-size: 12px; font-weight: 800; letter-spacing: -0.3px;
-      width: 38px; height: 38px;
-      background: rgba(255,255,255,0.85);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255,255,255,0.9);
-      border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      color: var(--muted);
-    }
-    .co-label { font-size: 13px; font-weight: 700; color: var(--dark); margin-bottom: 3px; }
-    .co-sub { font-size: 13px; color: var(--muted); }
-
-    /* RIGHT: Form */
-    .contact-form-wrap {
-      background: rgba(44,44,46,0.80);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(255,255,255,0.09);
-      box-shadow: 0 4px 40px rgba(0,0,0,0.30), inset 0 1px 0 rgba(255,255,255,0.06);
-      border-radius: 24px;
-      padding: 40px;
-    }
-    .contact-form-wrap h2 {
-      font-size: 22px; font-weight: 700;
-      color: #F5F5F7; letter-spacing: -0.5px;
-      margin-bottom: 24px;
-    }
-
-    .form-group { margin-bottom: 20px; }
-    .form-group label {
-      display: block;
-      font-size: 14px; font-weight: 600;
-      color: var(--dark); margin-bottom: 8px;
-    }
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      background: rgba(17,17,19,0.70);
-      border: 1px solid rgba(255,255,255,0.12);
-      box-shadow: 0 1px 8px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.04);
-      border-radius: 12px;
-      padding: 13px 16px;
-      font-size: 15px;
-      font-family: inherit;
-      color: #F5F5F7;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      appearance: none;
-      -webkit-appearance: none;
-    }
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(217,59,26,0.12);
-    }
-    .form-group textarea {
-      resize: vertical; min-height: 120px;
-    }
-    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-
-    .submit-btn {
-      width: 100%;
-      background: var(--blue);
-      color: #fff;
-      border: none;
-      border-radius: 14px;
-      padding: 15px 24px;
-      font-size: 16px; font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      transition: opacity 0.2s, transform 0.2s;
-      margin-top: 4px;
-    }
-    .submit-btn:hover { opacity: 0.88; transform: scale(1.01); }
-    .submit-btn:active { transform: scale(0.99); }
-
-    .form-note {
-      margin-top: 14px;
-      font-size: 12px; color: var(--muted);
-      text-align: center; line-height: 1.5;
-    }
-
-    /* Success message */
-    .success-msg {
-      display: none;
-      background: rgba(52,199,89,0.1);
-      border: 1.5px solid var(--success);
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin-top: 16px;
-      font-size: 14px; color: var(--success);
-      font-weight: 600;
-      text-align: center;
-    }
-
-    /* FOOTER */
-    footer {
-      background: #1C1C1E;
-      border-top: 1px solid #2C2C2E;
-      padding: 40px;
-      display: flex; align-items: center; justify-content: space-between;
-      flex-wrap: wrap; gap: 16px;
-    }
-    .footer-logo {
-      font-size: 17px; font-weight: 800; letter-spacing: -0.5px;
-      color: #fff; text-decoration: none;
-      display: flex; align-items: center; gap: 8px;
-    }
-    .footer-logo span { color: var(--blue); }
-    .footer-links { display: flex; gap: 24px; }
-    .footer-links a {
-      color: rgba(255,255,255,0.45); text-decoration: none;
-      font-size: 14px; transition: color 0.2s;
-    }
-    .footer-links a:hover { color: rgba(255,255,255,0.85); }
-    .footer-copy { color: rgba(255,255,255,0.3); font-size: 13px; }
-
-    @media (max-width: 700px) {
-      nav { padding: 0 20px; }
-      .nav-links { gap: 16px; }
-      .nav-links li:not(:last-child):not(:nth-last-child(2)) { display: none; }
-      .page-hero { padding: 120px 24px 60px; }
-      .contact-wrap { grid-template-columns: 1fr; padding: 60px 24px 80px; gap: 40px; }
-      .form-row { grid-template-columns: 1fr; }
-      footer { flex-direction: column; align-items: flex-start; }
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="pages.css" />
 </head>
 <body>
 
@@ -249,6 +22,12 @@
       <li><a href="privacy.html">Privacy</a></li>
       <li><a href="#" class="nav-cta">App Store ↗</a></li>
     </ul>
+    <div class="mobile-nav-right">
+      <a href="#" class="nav-cta">App Store ↗</a>
+      <button class="hamburger" aria-label="Open menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
   </nav>
 
   <section class="page-hero">
@@ -361,9 +140,10 @@
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
       <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
       <a href="#">App Store</a>
     </div>
-    <span class="footer-copy">© 2026 VIF. All rights reserved.</span>
+    <span class="footer-copy">© 2026 Steeltree Labs LLC</span>
   </footer>
 
   <script>
@@ -398,6 +178,19 @@
         btn.disabled = false;
       }
     });
+
+    // Hamburger
+    const hamburger = document.querySelector('.hamburger');
+    const navEl = document.querySelector('nav');
+    if (hamburger) {
+      hamburger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        navEl.classList.toggle('nav-open');
+      });
+      document.addEventListener('click', (e) => {
+        if (!navEl.contains(e.target)) navEl.classList.remove('nav-open');
+      });
+    }
   </script>
 
 </body>
