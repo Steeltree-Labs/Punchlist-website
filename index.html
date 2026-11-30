@@ -2,178 +2,98 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>VIF – Coming Soon</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
   <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Coming Soon: one white rounded card on the soft grey page, matching the rest of the site */
     :root {
-      --blue: #D93B1A;
-      --text: #F5F5F7;
-      --muted: #AEAEB2;
-      --bg: #111113;
-      --border: #2C2C2E;
+      --page: #EFF1F3;
+      --card: #FFFFFF;
+      --ink: #1C2329;
+      --ink-soft: #5A6670;
+      --red: #D93B1A;
+      --red-soft: #FCE9E3;
+      --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+      --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+      color-scheme: light;
     }
-    html, body {
-      height: 100%;
-    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      padding: 40px 24px 120px;
-      text-align: center;
+      background: var(--page); color: var(--ink);
+      font: 400 17px/1.6 var(--body); -webkit-font-smoothing: antialiased;
+      min-height: 100vh; min-height: 100dvh;
+      display: flex; flex-direction: column;
+      padding: max(24px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
     }
+    main { flex: 1; display: grid; place-items: center; padding-block: 24px; }
 
-    /* Subtle radial glow behind logo */
-    body::before {
-      content: '';
-      position: fixed;
-      top: 0; left: 50%;
-      transform: translateX(-50%);
-      width: 600px; height: 500px;
-      background: radial-gradient(ellipse at top, rgba(217,59,26,0.10) 0%, transparent 70%);
-      pointer-events: none;
-      z-index: 0;
+    .card {
+      width: min(640px, 100%); background: var(--card); border-radius: 32px;
+      box-shadow: 0 1px 2px rgba(28,35,41,0.04), 0 18px 48px -20px rgba(28,35,41,0.18);
+      padding: 64px 56px 56px; text-align: center;
+      display: grid; justify-items: center; gap: 22px;
     }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo img { height: 34px; width: auto; }
+    .logo span { font: 800 38px/1 var(--display); font-stretch: 115%; letter-spacing: -0.01em; }
 
-    .wrap {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0;
-    }
+    .soon { font: 600 14px/1 var(--body); color: var(--red); background: var(--red-soft); padding: 8px 14px; border-radius: 999px; }
 
-    /* Logo */
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 56px;
-    }
-    .logo img {
-      height: clamp(40px, 9vw, 76px);
-      width: auto;
-    }
-    .logo-name {
-      font-size: clamp(52px, 12vw, 100px);
-      font-weight: 800;
-      letter-spacing: -3px;
-      color: var(--text);
-    }
+    h1 { font: 760 clamp(40px, 8vw, 64px)/1.02 var(--display); font-stretch: 108%; letter-spacing: -0.02em; text-wrap: balance; }
+    p { font-size: 19px; line-height: 1.55; color: var(--ink-soft); max-width: 26em; }
+    .launch { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; background: var(--ink); color: #fff; font: 600 15px/1 var(--body); padding: 14px 22px; border-radius: 999px; }
+    .launch svg { width: 18px; height: 18px; fill: currentColor; flex: none; }
 
-    /* Coming Soon label */
-    .label {
-      font-size: 15px;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--blue);
-      margin-bottom: 20px;
+    footer {
+      width: min(1160px, 100%); margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+      padding: 20px 8px calc(24px + env(safe-area-inset-bottom, 0px));
+      font-size: 14px; color: var(--ink-soft);
     }
+    footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
+    footer a { color: var(--ink-soft); text-decoration: none; }
+    footer a:hover { color: var(--ink); }
+    a:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 4px; }
 
-    /* Main heading */
-    h1 {
-      font-size: clamp(52px, 12vw, 100px);
-      font-weight: 800;
-      letter-spacing: -3px;
-      line-height: 1;
-      color: var(--text);
-      margin-bottom: 28px;
-    }
-    h1 span { color: var(--blue); }
-
-    /* Tagline */
-    p {
-      font-size: clamp(17px, 2.5vw, 20px);
-      color: var(--muted);
-      line-height: 1.6;
-      max-width: 480px;
-      margin-bottom: 64px;
-    }
-
-    /* Launch note */
-    .launch-note {
-      font-size: clamp(15px, 2vw, 18px);
-      color: var(--blue);
-      font-weight: 600;
-      letter-spacing: 0.2px;
-      margin-bottom: 0;
-    }
-
-    /* Red footer bar */
-    .red-footer {
-      position: fixed;
-      bottom: 0; left: 0; right: 0;
-      background: #2C2C2E;
-      padding: 18px 32px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      z-index: 10;
-    }
-    .red-footer span {
-      font-size: 14px;
-      font-weight: 600;
-      color: rgba(255,255,255,0.35);
-      letter-spacing: 0.1px;
-    }
-    .red-footer a {
-      font-size: 14px;
-      font-weight: 600;
-      color: #fff;
-      text-decoration: none;
-      transition: opacity 0.2s;
-    }
-    .red-footer a:hover { opacity: 0.8; }
-
-    @media (max-width: 480px) {
-      .red-footer { justify-content: center; text-align: center; }
-    }
-
-    @media (max-width: 480px) {
-      h1 { letter-spacing: -2px; }
-      p { margin-bottom: 48px; }
+    @media (max-width: 560px) {
+      .card { padding: 44px 24px 40px; border-radius: 26px; gap: 18px; }
+      .logo img { height: 28px; }
+      .logo span { font-size: 32px; }
+      p { font-size: 17px; }
+      footer { justify-content: center; text-align: center; }
     }
   </style>
 </head>
 <body>
 
-  <div class="wrap">
+  <main>
+    <section class="card">
+      <div class="logo"><img src="logo.png" alt=""><span>VIF</span></div>
+      <span class="soon">Coming soon</span>
+      <h1>Punchlists, done right.</h1>
+      <p>Snap. Analyze. Report. VIF turns job-site photos into punch items and PDF reports.</p>
+      <span class="launch">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98l-.09.06c-.22.14-2.19 1.28-2.17 3.8.03 3.02 2.65 4.03 2.68 4.04l-.06.18zM13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        Launching on the App Store
+      </span>
+    </section>
+  </main>
 
-    <div class="logo">
-      <img src="logo.png" alt="VIF logo">
-      <span class="logo-name">VIF</span>
-    </div>
-
-    <div class="label">Coming Soon</div>
-
-    <h1>Punchlists,<br>done <span>right.</span></h1>
-
-    <p>
-      Snap. Analyze. Report.<br>VIF AI turns photos into punchlists and PDFs.
-    </p>
-
-    <p class="launch-note">Launching on the Apple App Store</p>
-
-  </div>
-
-  <div class="red-footer">
-    <span>Steeltree Labs LLC</span>
-    <a href="mailto:hello@steeltreelabs.com">Contact us</a>
-  </div>
+  <footer>
+    <span>© 2026 Steeltree Labs LLC</span>
+    <nav aria-label="Footer">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Service</a>
+      <a href="mailto:hello@steeltreelabs.com">Contact us</a>
+    </nav>
+  </footer>
 
 </body>
 </html>
