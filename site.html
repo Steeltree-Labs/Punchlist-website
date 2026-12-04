@@ -166,6 +166,19 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .feature .phone { max-width: 190px; border-radius: 32px; padding: 6px; }
 .feature .phone video, .feature .phone img { border-radius: 27px; clip-path: inset(0 round 27px); -webkit-clip-path: inset(0 round 27px); }
 .feature .vclip { border-radius: 27px; }
+/* iPhone browsers draw a playing video in its own layer and ignore rounded clipping,
+   so the frame's bezel and the white outside its rounded corners are painted on top of the video */
+.phone.has-video { --rr: 44px; --bz: 7px; }
+.feature .phone.has-video { --rr: 32px; --bz: 6px; }
+.phone.has-video::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border: var(--bz) solid var(--device); border-radius: var(--rr); }
+.phone.has-video::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    radial-gradient(circle at 100% 100%, transparent calc(var(--rr) - 0.75px), var(--card) var(--rr)) left top / var(--rr) var(--rr) no-repeat,
+    radial-gradient(circle at 0 100%, transparent calc(var(--rr) - 0.75px), var(--card) var(--rr)) right top / var(--rr) var(--rr) no-repeat,
+    radial-gradient(circle at 100% 0, transparent calc(var(--rr) - 0.75px), var(--card) var(--rr)) left bottom / var(--rr) var(--rr) no-repeat,
+    radial-gradient(circle at 0 0, transparent calc(var(--rr) - 0.75px), var(--card) var(--rr)) right bottom / var(--rr) var(--rr) no-repeat;
+}
 .screen > img { position: absolute; inset: 0; }
 .feature div > p { color: var(--ink-soft); margin-top: 10px; }
 
@@ -316,7 +329,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           </div>
         </div>
         <div class="hero-visual">
-          <div class="phone"><div class="vclip"><video id="hero-clip" src="clip-ai-v4.mp4" poster="clip-ai-v4.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Taking a photo, tagging the location and generating a punch item in VIF"></video></div></div>
+          <div class="phone has-video"><div class="vclip"><video id="hero-clip" src="clip-ai-v4.mp4" poster="clip-ai-v4.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Taking a photo, tagging the location and generating a punch item in VIF"></video></div></div>
           <article class="item" id="hero-item" aria-label="Example generated punch item">
             <div class="item-head"><span>Generated</span><span class="pill">OPEN</span></div>
             <h3>Repair door alignment</h3>
@@ -363,7 +376,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   <section class="section">
     <div class="wrap pair">
       <div class="card feature">
-        <div class="phone"><div class="vclip"><video src="clip-edit.mp4" poster="clip-edit.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Reordering and editing suggested repairs"></video></div></div>
+        <div class="phone has-video"><div class="vclip"><video src="clip-edit.mp4" poster="clip-edit.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Reordering and editing suggested repairs"></video></div></div>
         <div><h3>You make the final call</h3><p>Every generated item is a draft. Tap any line to rewrite it, drag repairs into order, delete what doesn't apply, or add your own.</p></div>
       </div>
       <div class="card feature">
