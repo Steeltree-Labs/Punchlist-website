@@ -170,9 +170,10 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
    so the frame's bezel and the white outside its rounded corners are painted on top of the video */
 .phone.has-video { --rr: 44px; --bz: 7px; }
 .feature .phone.has-video { --rr: 32px; --bz: 6px; }
-.phone.has-video::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border: var(--bz) solid var(--device); border-radius: var(--rr); }
+.phone.has-video { box-shadow: none; }
+.phone.has-video::before { content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border: var(--bz) solid var(--device); border-radius: var(--rr); box-shadow: 0 30px 60px -28px rgba(28,35,41,0.5); }
 .phone.has-video::after {
-  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
   background:
     radial-gradient(circle at 100% 100%, transparent calc(var(--rr) - 0.75px), var(--card) var(--rr)) left top / var(--rr) var(--rr) no-repeat,
     radial-gradient(circle at 0 100%, transparent calc(var(--rr) - 0.75px), var(--card) var(--rr)) right top / var(--rr) var(--rr) no-repeat,
