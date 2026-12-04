@@ -78,9 +78,16 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .phone { width: 100%; max-width: 270px; aspect-ratio: 280 / 594; flex: none; background: var(--device); border-radius: 44px; padding: 7px; box-shadow: 0 30px 60px -28px rgba(28,35,41,0.5); }
 .phone video, .phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 37px; clip-path: inset(0 round 37px); -webkit-clip-path: inset(0 round 37px); background: #000; }
 /* iPhone Safari ignores border-radius on a playing video, so each video sits in a rounded clipping box */
-.vclip { width: 100%; height: 100%; border-radius: 37px; overflow: hidden; isolation: isolate; transform: translateZ(0); -webkit-mask-image: -webkit-radial-gradient(white, black); }
-.vclip video { border-radius: 0; clip-path: none; -webkit-clip-path: none; }
-.hero-visual .phone { max-width: 250px; }
+.vclip { border-radius: 37px; overflow: hidden; isolation: isolate; transform: translateZ(0); -webkit-mask-image: -webkit-radial-gradient(white, black); }
+.vclip video { position: absolute; inset: 0; border-radius: 0; clip-path: none; -webkit-clip-path: none; }
+/* pin each screen to the frame's inner edges instead of percentage heights, which iPhone browsers size differently */
+.phone { position: relative; }
+.phone > .vclip, .phone > img, .phone > .screen { position: absolute; inset: 7px; width: auto; height: auto; }
+.feature .phone > .vclip, .feature .phone > img { inset: 6px; }
+.phone > img { width: calc(100% - 14px); height: calc(100% - 14px); }
+.feature .phone > img { width: calc(100% - 12px); height: calc(100% - 12px); }
+/* the hero phone gets exact dimensions: iPhone browsers mis-size aspect-ratio boxes inside a vertical flex column */
+.hero-visual .phone { width: 250px; height: 530px; max-width: none; aspect-ratio: auto; }
 
 /* generated item card that floats beside the hero phone */
 .item { order: -1; flex: none; width: 236px; background: var(--card); border-radius: var(--r-md); box-shadow: 0 2px 6px rgba(28,35,41,0.06), 0 24px 48px -16px rgba(28,35,41,0.28); padding: 16px 16px 14px; display: grid; gap: 8px; }
@@ -150,7 +157,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 /* teams */
 .team { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: center; padding: 48px 56px; }
 .team-visual { position: relative; padding-left: 150px; padding-bottom: 44px; }
-.team-visual .phone { max-width: 260px; }
+.team-visual .phone { width: 260px; max-width: 260px; }
 .team-visual .comments { position: absolute; left: 0; bottom: 0; width: 340px; height: auto; filter: drop-shadow(0 22px 30px rgba(28, 35, 41, 0.28)); }
 
 /* paired features */
@@ -159,6 +166,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .feature .phone { max-width: 190px; border-radius: 32px; padding: 6px; }
 .feature .phone video, .feature .phone img { border-radius: 27px; clip-path: inset(0 round 27px); -webkit-clip-path: inset(0 round 27px); }
 .feature .vclip { border-radius: 27px; }
+.screen > img { position: absolute; inset: 0; }
 .feature div > p { color: var(--ink-soft); margin-top: 10px; }
 
 /* report */
@@ -247,8 +255,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .nav a:not(.btn) { display: none; }
   .hero { padding-block: 20px 0; }
   .hero-card { padding: 32px 22px 28px; gap: 32px; border-radius: 24px; }
-  .hero-visual { flex-direction: column; gap: 18px; }
-  .hero-visual .phone { max-width: 210px; }
+  .hero-visual { display: grid; justify-items: center; gap: 18px; }
+  .hero-visual .phone { width: 210px; height: 446px; }
   .item { order: 1; width: 100%; max-width: 300px; padding: 14px 16px; }
   .item p { font-size: 12px; }
   .facts { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 10px 22px; }
