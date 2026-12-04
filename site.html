@@ -118,10 +118,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 
 /* how it works */
 .flow { padding: 48px 56px; }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
-.steps li { display: grid; align-content: start; gap: 14px; }
-.num { width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font: 700 15px/1 var(--display); }
-.steps h3 { margin-bottom: 4px; font-size: 19px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+.steps li + li { border-left: 1px solid #E1E5E9; }
+.steps li { padding: 0 36px; }
+.steps li:first-child { padding-left: 0; }
+.steps li:last-child { padding-right: 0; }
+.steps li { display: grid; align-content: start; gap: 0; }
+.num { display: block; font: 800 84px/0.9 var(--display); color: #D6DADE; letter-spacing: -0.02em; }
+.num::after { content: ""; display: block; width: 52px; height: 3px; background: var(--red); margin: 22px 0 22px; }
+.steps h3 { margin-bottom: 10px; font-size: 26px; letter-spacing: -0.01em; }
 .steps p { color: var(--ink-soft); font-size: 16px; }
 
 
@@ -257,7 +262,14 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .hero-visual { justify-content: center; }
   .report, .library, .team { grid-template-columns: minmax(0, 1fr); }
   .team-visual { justify-self: center; }
-  .steps { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .steps li, .steps li:first-child, .steps li:last-child { padding: 28px 0; }
+  .steps li:first-child { padding-top: 0; }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li + li { border-left: 0; border-top: 1px solid #E1E5E9; }
+  .num { font-size: 64px; }
+  .num::after { margin: 16px 0; }
+  .steps h3 { font-size: 23px; }
   .pair { grid-template-columns: minmax(0, 1fr); }
   .library .phone { margin: 0 auto; }
   .facts { gap: 16px; padding: 24px 28px; }
@@ -285,7 +297,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .team-visual .comments { position: relative; bottom: auto; width: min(320px, 100%); margin-top: -150px; }
   .camera { padding: 28px 20px 32px; }
   .camera .phone { max-width: 230px; }
-  .steps li { gap: 10px; }
+
   .flow { padding: 32px 24px; }
   .feature { grid-template-columns: minmax(0, 1fr); padding: 24px; }
   .feature .phone { margin: 0 auto; }
@@ -365,9 +377,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
       </div>
       <div class="card flow">
         <ol class="steps">
-          <li><span class="num">1</span><div><h3>Take the photo</h3><p>The VIF camera records which way you were facing, keeps the shot level and has a built-in light for dark rooms. Tag the room with one tap.</p></div></li>
-          <li><span class="num">2</span><div><h3>Generate the punch item</h3><p>VIF looks at the photo, describes the defect and its likely cause, assigns the trade and CSI division, and suggests the repairs.</p></div></li>
-          <li><span class="num">3</span><div><h3>Review and send</h3><p>Adjust the wording, reorder the repairs, then export a branded PDF report and share it by email or AirDrop.</p></div></li>
+          <li><span class="num" aria-hidden="true">01</span><div><h3>Take the photo</h3><p>The VIF camera records which way you were facing, keeps the shot level and has a built-in light for dark rooms. Tag the room with one tap.</p></div></li>
+          <li><span class="num" aria-hidden="true">02</span><div><h3>Generate the punch item</h3><p>VIF looks at the photo, describes the defect and its likely cause, assigns the trade and CSI division, and suggests the repairs.</p></div></li>
+          <li><span class="num" aria-hidden="true">03</span><div><h3>Review and send</h3><p>Adjust the wording, reorder the repairs, then export a branded PDF report and share it by email or AirDrop.</p></div></li>
         </ol>
       </div>
     </div>
@@ -439,9 +451,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
           </div>
         </div>
         <ol class="cam-list">
-          <li><span class="num">1</span><div><strong>Compass</strong><p>Every photo is stamped with the direction you were facing.</p></div></li>
-          <li><span class="num">2</span><div><strong>Level</strong><p>A guide line shows when the phone is straight, so walls and openings look square.</p></div></li>
-          <li><span class="num">3</span><div><strong>Flashlight</strong><p>Light up closets, ceilings and crawl spaces right from the camera.</p></div></li>
+          <li><span class="num" aria-hidden="true">01</span><div><strong>Compass</strong><p>Every photo is stamped with the direction you were facing.</p></div></li>
+          <li><span class="num" aria-hidden="true">02</span><div><strong>Level</strong><p>A guide line shows when the phone is straight, so walls and openings look square.</p></div></li>
+          <li><span class="num" aria-hidden="true">03</span><div><strong>Flashlight</strong><p>Light up closets, ceilings and crawl spaces right from the camera.</p></div></li>
           <li><span class="num">4</span><div><strong>Continuous shooting</strong><p>Take photo after photo without leaving the camera.</p></div></li>
         </ol>
       </div>
