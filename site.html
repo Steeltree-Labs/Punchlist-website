@@ -149,7 +149,9 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .team { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: center; padding: 48px 56px; }
 .team-visual { position: relative; padding-left: 150px; padding-bottom: 44px; }
 .team-visual .phone { width: 260px; max-width: 260px; }
-.team-visual .comments { position: absolute; left: 0; bottom: 0; width: 340px; height: auto; filter: drop-shadow(0 22px 30px rgba(28, 35, 41, 0.28)); }
+/* the comments sheet carries its shadow inside the image (Safari draws a CSS drop-shadow on it as a box) */
+.team-visual .comments { position: absolute; left: -45px; bottom: -67px; width: 430px; max-width: none; height: auto; }
+#teams { overflow-x: clip; }
 
 /* paired features */
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
@@ -278,7 +280,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .library, .report, .team { padding: 24px 20px; gap: 32px; }
   .team-visual { padding-left: 0; padding-bottom: 0; display: grid; justify-items: center; }
   .team-visual .phone { max-width: 230px; }
-  .team-visual .comments { position: relative; bottom: auto; width: min(320px, 100%); margin-top: -150px; }
+  .team-visual .comments { position: relative; left: auto; bottom: auto; width: calc(min(320px, 100%) * 1.2657); margin-top: calc(-150px - min(320px, 100%) * 0.0676); margin-bottom: calc(min(320px, 100%) * -0.1981); }
   .camera { padding: 28px 20px 32px; }
   .cam-grid { display: flex; flex-direction: column; align-items: stretch; gap: 0; margin-top: 32px; }
   .cam-col { display: contents; }
