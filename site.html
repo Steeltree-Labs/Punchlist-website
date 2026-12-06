@@ -331,6 +331,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 h1 .line { display: block; white-space: nowrap; }
 h1 { font-size: clamp(36px, 4.1vw, 58px); }
 .facts { margin-top: 0; padding: 28px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+/* equal white space between the five facts: each takes its own width, the leftover space is shared evenly */
+@media (min-width: 701px) { .facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; } }
 .section { padding-block: 0; }
 .section > .wrap { padding-top: 88px; padding-bottom: 88px; }
 .section::before { content: ""; display: block; height: 1px; background: var(--hair); margin: 0 max(24px, calc((100% - var(--wrap)) / 2 + 24px)); }
