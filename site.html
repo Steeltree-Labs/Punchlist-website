@@ -106,6 +106,30 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 /* the card is visible at rest; while the clip plays it appears once the camera shows the door */
 .item { transition: opacity 0.45s ease, transform 0.45s ease; }
 .item.is-waiting { opacity: 0; transform: translateY(10px); }
+/* once generation finishes, the card slides up and away and the item's report page slides up in its place */
+.item.is-gone { opacity: 0; transform: translateY(-28px); }
+.hero-visual { position: relative; }
+.hero-visual .phone { z-index: 2; }
+.hero-copy .lede { max-width: 25em; }
+.pdf-peek { --from: 340px; --over: -14px; position: absolute; z-index: 1; right: 180px; top: 0; bottom: 0; height: fit-content; margin: auto 0; width: 450px; border-radius: 10px; overflow: hidden; background: #fff;
+  box-shadow: 0 2px 6px rgba(28,35,41,0.06), 0 28px 56px -18px rgba(28,35,41,0.35);
+  opacity: 0; transform: translate3d(0, var(--from), 0); will-change: transform, opacity; backface-visibility: hidden;
+  transition: opacity 0.35s ease; pointer-events: none; }
+.pdf-peek img { width: 100%; display: block; }
+/* rises past its resting spot, then eases back down a little, like a soft spring */
+.pdf-peek.is-shown { opacity: 1; transform: translate3d(0, 0, 0); animation: pdf-spring 1.9s both; }
+@keyframes pdf-spring {
+  0%   { transform: translate3d(0, var(--from), 0); opacity: 0; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  18%  { opacity: 1; }
+  48%  { transform: translate3d(0, var(--over), 0); animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+  100% { transform: translate3d(0, 0, 0); opacity: 1; }
+}
+@keyframes pdf-out {
+  from { transform: translate3d(0, 0, 0); opacity: 1; }
+  to   { transform: translate3d(0, var(--from), 0); opacity: 0; }
+}
+.pdf-peek.is-leaving { animation: pdf-out 0.8s cubic-bezier(0.5, 0, 0.75, 0) both; }
+@media (prefers-reduced-motion: reduce) { .pdf-peek, .pdf-peek.is-shown, .pdf-peek.is-leaving { transition: none; animation: none; } }
 @media (prefers-reduced-motion: reduce) { .item { transition: none; } }
 
 /* at a glance */
@@ -269,6 +293,8 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
   .hero-card { padding: 32px 22px 28px; gap: 32px; border-radius: 24px; }
   .hero-visual { display: grid; justify-items: center; gap: 18px; }
   .hero-visual .phone { width: 210px; height: 446px; }
+  .hero-visual > .item, .pdf-peek { grid-row: 2; grid-column: 1; }
+  .pdf-peek { position: relative; right: auto; top: auto; width: 100%; max-width: 400px; align-self: start; bottom: auto; height: auto; margin: 0; --from: 90px; --over: -6px; }
   .item { order: 1; width: 100%; max-width: 300px; padding: 14px 16px; }
   .item p { font-size: 12px; }
   .facts { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 10px 22px; }
@@ -369,7 +395,8 @@ h1 { font-size: clamp(36px, 4.1vw, 58px); }
         </div>
         <div class="hero-visual">
           <div class="phone has-video"><div class="vclip"><video id="hero-clip" src="clip-ai-v8.mp4" poster="clip-ai-v8.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Taking a photo, tagging the location and generating a punch item in VIF"></video></div></div>
-          <article class="item" id="hero-item" aria-label="Example generated punch item">
+          <figure class="pdf-peek is-shown" id="hero-pdf" aria-hidden="true"><img src="pdf-peek.jpg" alt=""></figure>
+          <article class="item is-waiting" id="hero-item" aria-label="Example generated punch item">
             <div class="item-head"><span>Generated</span><span class="pill">OPEN</span></div>
             <h3>Repair door alignment</h3>
             <div class="meta"><span class="chip">Hallway Closet</span><span class="chip">08 Openings</span></div>
@@ -578,11 +605,25 @@ h1 { font-size: clamp(36px, 4.1vw, 58px); }
     var clip = document.getElementById('hero-clip');
     var card = document.getElementById('hero-item');
     if (!clip || !card) return;
-    var DOOR = 8.6;  // the clip opens on the project list for 2s; the card appears once the door photo is taken
-    function sync() { card.classList.toggle('is-waiting', !clip.paused && clip.currentTime < DOOR); }
+    var pdf = document.getElementById('hero-pdf');
+    var PLUS = 2.4;   // the + button is tapped: the report page from the last loop slides away
+    var DOOR = 8.6;   // the door photo is taken: the generated card appears
+    var DONE = 21.2;  // generation finished: the card slides away and the report page rises
+    function showPdf(on) {
+      if (!pdf) return;
+      if (on) { pdf.classList.remove('is-leaving'); pdf.classList.add('is-shown'); }
+      else if (pdf.classList.contains('is-shown')) { pdf.classList.remove('is-shown'); pdf.classList.add('is-leaving'); }
+    }
+    function sync() {
+      var t = clip.currentTime, playing = !clip.paused;
+      if (!playing) { card.classList.add('is-waiting'); card.classList.remove('is-gone'); showPdf(true); return; }
+      card.classList.toggle('is-waiting', t < DOOR);
+      card.classList.toggle('is-gone', t >= DONE);
+      showPdf(t < PLUS || t >= DONE);
+    }
     clip.addEventListener('timeupdate', sync);
     clip.addEventListener('playing', sync);
-    clip.addEventListener('pause', function () { card.classList.remove('is-waiting'); });
+    clip.addEventListener('pause', sync);
   })();
 
   (function () {
