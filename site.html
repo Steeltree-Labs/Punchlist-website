@@ -368,7 +368,7 @@ h1 { font-size: clamp(36px, 4.1vw, 58px); }
           </div>
         </div>
         <div class="hero-visual">
-          <div class="phone has-video"><div class="vclip"><video id="hero-clip" src="clip-ai-v4.mp4" poster="clip-ai-v4.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Taking a photo, tagging the location and generating a punch item in VIF"></video></div></div>
+          <div class="phone has-video"><div class="vclip"><video id="hero-clip" src="clip-ai-v8.mp4" poster="clip-ai-v8.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Taking a photo, tagging the location and generating a punch item in VIF"></video></div></div>
           <article class="item" id="hero-item" aria-label="Example generated punch item">
             <div class="item-head"><span>Generated</span><span class="pill">OPEN</span></div>
             <h3>Repair door alignment</h3>
@@ -578,7 +578,7 @@ h1 { font-size: clamp(36px, 4.1vw, 58px); }
     var clip = document.getElementById('hero-clip');
     var card = document.getElementById('hero-item');
     if (!clip || !card) return;
-    var DOOR = 6.8;  // just after the shutter, before the Add location panel
+    var DOOR = 8.6;  // the clip opens on the project list for 2s; the card appears once the door photo is taken
     function sync() { card.classList.toggle('is-waiting', !clip.paused && clip.currentTime < DOOR); }
     clip.addEventListener('timeupdate', sync);
     clip.addEventListener('playing', sync);
