@@ -331,6 +331,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 h1 .line { display: block; white-space: nowrap; }
 h1 { font-size: clamp(36px, 4.1vw, 58px); }
 .facts { margin-top: 0; padding: 28px 0; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); }
+/* the demo plays once; afterwards a small button can play it again */
+.replay { position: absolute; z-index: 4; right: 16px; bottom: 18px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px 8px 10px; border: 0; border-radius: 999px;
+  background: rgba(255,255,255,0.92); color: var(--ink); font: 600 13px/1 var(--body); cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,0.28); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.replay svg { width: 15px; height: 15px; }
+.replay:hover { background: #fff; }
 /* equal white space between the five facts: each takes its own width, the leftover space is shared evenly */
 @media (min-width: 701px) { .facts { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px 32px; } }
 .section { padding-block: 0; }
@@ -397,7 +402,7 @@ h1 { font-size: clamp(36px, 4.1vw, 58px); }
           </div>
         </div>
         <div class="hero-visual">
-          <div class="phone has-video"><div class="vclip"><video id="hero-clip" src="clip-ai-v8.mp4" poster="clip-ai-v8.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Taking a photo, tagging the location and generating a punch item in VIF"></video></div></div>
+          <div class="phone has-video"><div class="vclip"><video id="hero-clip" src="clip-ai-v8.mp4" poster="clip-ai-v8.jpg" autoplay muted playsinline preload="auto" aria-label="Taking a photo, tagging the location and generating a punch item in VIF"></video></div><button class="replay" id="hero-replay" type="button" hidden aria-label="Play the demo again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4 3.5v4.2h4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Replay</button></div>
           <figure class="pdf-peek is-shown" id="hero-pdf" aria-hidden="true"><img src="pdf-peek.jpg" alt=""></figure>
           <article class="item is-waiting" id="hero-item" aria-label="Example generated punch item">
             <div class="item-head"><span>Generated</span><span class="pill">OPEN</span></div>
@@ -445,7 +450,7 @@ h1 { font-size: clamp(36px, 4.1vw, 58px); }
   <section class="section">
     <div class="wrap pair">
       <div class="card feature">
-        <div class="phone has-video"><div class="vclip"><video src="clip-edit.mp4" poster="clip-edit.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Reordering and editing suggested repairs"></video></div></div>
+        <div class="phone has-video"><div class="vclip"><video src="clip-edit.mp4" poster="clip-edit.jpg" autoplay muted playsinline preload="metadata" aria-label="Reordering and editing suggested repairs"></video></div></div>
         <div><h3>You make the final call</h3><p>Every generated item is a draft. Tap any line to rewrite it, drag repairs into order, delete what doesn't apply, or add your own.</p></div>
       </div>
       <div class="card feature">
@@ -627,6 +632,42 @@ h1 { font-size: clamp(36px, 4.1vw, 58px); }
     clip.addEventListener('timeupdate', sync);
     clip.addEventListener('playing', sync);
     clip.addEventListener('pause', sync);
+
+    // play once, then rest on the last frame with the report page showing
+    var replay = document.getElementById('hero-replay');
+    function playFromStart() { clip.currentTime = 0; var p = clip.play(); if (p && p.catch) p.catch(function () {}); }
+    function setButton() {
+      if (!replay) return;
+      replay.hidden = !clip.paused;
+      var fresh = clip.currentTime < 0.1;   // autoplay was blocked: offer Play rather than Replay
+      replay.lastChild.nodeValue = fresh ? 'Play' : 'Replay';
+      replay.setAttribute('aria-label', fresh ? 'Play the demo' : 'Play the demo again');
+    }
+    clip.addEventListener('playing', setButton);
+    clip.addEventListener('pause', setButton);
+    clip.addEventListener('ended', function () { sync(); setButton(); });
+    setTimeout(setButton, 1500);
+    if (replay) replay.addEventListener('click', playFromStart);
+
+    // people who ask for less motion see the finished frame and can press play themselves
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (calm) {
+      clip.removeAttribute('autoplay'); clip.pause();
+      clip.addEventListener('loadedmetadata', function () { clip.currentTime = Math.max(0, clip.duration - 0.05); }, { once: true });
+      setButton();
+    }
+
+    // after it has finished, play it again when the visitor scrolls away and comes back
+    if (!calm && 'IntersectionObserver' in window) {
+      var away = false;
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) { away = true; return; }
+          if (away && clip.ended) playFromStart();
+          away = false;
+        });
+      }, { threshold: 0.4 }).observe(clip);
+    }
   })();
 
   (function () {
